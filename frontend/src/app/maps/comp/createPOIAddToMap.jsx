@@ -38,7 +38,7 @@ const CreatePOIAddToMap = ({ isOpen, onClose, mapId, mapName }) => {
         <div className="flex items-center justify-between mb-6 flex-shrink-0">
           <div>
             <h3 className="font-bold text-lg text-primary">Add POI to Map</h3>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-base-content/70">
               Add public POIs to "{mapName}"
             </p>
           </div>

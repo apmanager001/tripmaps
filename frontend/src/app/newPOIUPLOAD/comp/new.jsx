@@ -5,14 +5,14 @@
   isExpanded &&
     createPortal(
       <div className="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-sm">
-        <div className="relative w-screen h-screen bg-white overflow-hidden">
+        <div className="relative w-screen h-screen bg-base-100 overflow-hidden">
           {/* Expanded Map Header */}
           <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between">
-            <div className="bg-white/90 backdrop-blur-sm rounded-lg px-4 py-2 shadow-lg">
-              <h2 className="text-lg font-semibold text-neutral">
+            <div className="bg-base-100/90 backdrop-blur-sm rounded-lg px-4 py-2 shadow-lg">
+              <h2 className="text-lg font-semibold text-base-content">
                 Interactive Map
               </h2>
-              <p className="text-sm text-neutral">
+              <p className="text-sm text-base-content">
                 {coordArray.length} location
                 {coordArray.length !== 1 ? "s" : ""} • Zoom:{" "}
                 {Math.round(viewState.zoom)}
@@ -23,9 +23,9 @@
             <button
               onClick={toggleExpanded}
               aria-label="Close expanded map"
-              className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-neutral-300"
+              className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-base-300"
             >
-              <X size={18} className="text-neutral" />
+              <X size={18} className="text-base-content" />
             </button>
           </div>
 
@@ -104,7 +104,7 @@
                           aria-label={`View details for ${locationName}`}
                         >
                           {/* Inner dot */}
-                          <div className="w-3 h-3 bg-white rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 shadow-sm"></div>
+                          <div className="w-3 h-3 bg-base-100 rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 shadow-sm"></div>
 
                           {/* Pulse animation for active marker */}
 
@@ -130,16 +130,16 @@
               <button
                 onClick={handleZoomIn}
                 aria-label="Zoom In"
-                className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-neutral-300"
+                className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-base-300"
               >
-                <Plus size={18} className="text-neutral" />
+                <Plus size={18} className="text-base-content" />
               </button>
               <button
                 onClick={handleZoomOut}
                 aria-label="Zoom Out"
-                className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-neutral-300"
+                className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-base-300"
               >
-                <Minus size={18} className="text-neutral" />
+                <Minus size={18} className="text-base-content" />
               </button>
             </div>
 
@@ -148,9 +148,9 @@
               <button
                 onClick={toggleExpanded}
                 aria-label="Minimize map"
-                className="z-10 p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-neutral-300"
+                className="z-10 p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-base-300"
               >
-                <Minimize2 size={18} className="text-neutral" />
+                <Minimize2 size={18} className="text-base-content" />
               </button>
             </div>
 
@@ -159,10 +159,10 @@
               <button
                 onClick={refreshMap}
                 aria-label="Refresh map"
-                className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-neutral-300"
+                className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-110 backdrop-blur-sm border border-base-300"
                 title="Refresh map tiles"
               >
-                <RefreshCw size={18} className="text-neutral" />
+                <RefreshCw size={18} className="text-base-content" />
               </button>
             </div>
           </div>

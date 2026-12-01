@@ -73,7 +73,7 @@ const Country = () => {
               <span className="font-bold">{country.name}</span>
               <button
                 type="button"
-                className="ml-1 hover:text-neutral cursor-pointer font-extrabold"
+                className="ml-1 hover:text-base-content cursor-pointer font-extrabold"
                 onClick={() => handleRemove(country._id)}
                 aria-label={`Remove ${country.name}`}
               >
@@ -103,7 +103,7 @@ const Country = () => {
                 <li key={country._id || country.code}>
                   <button
                     type="button"
-                    className="w-full text-left px-2 py-1 hover:bg-neutral"
+                    className="w-full text-left px-2 py-1 hover:bg-base-200"
                     onClick={() => handleAdd(country)}
                   >
                     <span className="mr-2">{country.emoji}</span>

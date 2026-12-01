@@ -258,7 +258,7 @@ const AddTags = ({
         {isDropdownOpen && (
           <div
             ref={dropdownRef}
-            className="absolute top-full left-0 right-0 z-10 mt-1 border bg-base-300 border-neutral rounded-lg shadow-lg max-h-60 overflow-y-auto"
+            className="absolute top-full left-0 right-0 z-10 mt-1 border bg-base-300 border-base-300 rounded-lg shadow-lg max-h-60 overflow-y-auto"
           >
             {/* Existing tags */}
             {filteredTags.map((tag, index) => (
@@ -266,11 +266,11 @@ const AddTags = ({
                 key={tag._id}
                 onClick={() => handleTagSelect(tag.name)}
                 className={`px-4 py-2 cursor-pointer hover:bg-base-100 flex items-center justify-between ${
-                  selectedIndex === index ? "bg-blue-50" : ""
+                  selectedIndex === index ? "bg-info/10" : ""
                 }`}
               >
                 <span className="text-sm ">{tag.name}</span>
-                <Check size={14} className="text-green-500" />
+                <Check size={14} className="text-success" />
               </div>
             ))}
 
@@ -278,7 +278,7 @@ const AddTags = ({
             {isNewTag && (
               <div
                 onClick={handleCreateNewTag}
-                className={`px-4 py-2 cursor-pointer hover:bg-green-200 border-t border-neutral flex items-center justify-between ${
+                className={`px-4 py-2 cursor-pointer hover:bg-success/20 border-t border-base-300 flex items-center justify-between ${
                   selectedIndex === filteredTags.length ? "bg-green-300" : ""
                 }`}
               >
@@ -289,14 +289,14 @@ const AddTags = ({
                   </span>
                 </div>
                 {isCreating && (
-                  <div className="loading loading-spinner loading-xs text-green-500"></div>
+                  <div className="loading loading-spinner loading-xs text-success"></div>
                 )}
               </div>
             )}
 
             {/* No results */}
             {filteredTags.length === 0 && !isNewTag && inputValue && (
-              <div className="px-4 py-2 text-sm text-gray-500">
+              <div className="px-4 py-2 text-sm text-base-content/60">
                 No tags found. Type to create a new one.
               </div>
             )}

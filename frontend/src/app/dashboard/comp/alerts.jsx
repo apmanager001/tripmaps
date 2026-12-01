@@ -1,16 +1,18 @@
-import React from 'react'
-import { useAuthStore } from '@/store/useAuthStore';
-import { useRouter } from 'next/navigation';
+"use client";
+import React from "react";
+import { useAuthStore } from "@/store/useAuthStore";
+import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { alertApi } from "@/lib/api";
-import { useVerifyUser } from '@/components/utility/tanstack/verifyUser';
+import { useVerifyUser } from "@/components/utility/tanstack/verifyUser";
+import { Bell } from "lucide-react";
 
 const Alert = () => {
-    const { user } = useAuthStore();
-    const router = useRouter();
-    const queryClient = useQueryClient();
-    const { isLoading: isAuthLoading } = useVerifyUser();
-    // Fetch alert count
+  const { user } = useAuthStore();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { isLoading: isAuthLoading } = useVerifyUser();
+  // Fetch alert count
   const { data: alertCountData } = useQuery({
     queryKey: ["alertCount", user?._id],
     queryFn: () => alertApi.getAlertCount(user._id),
@@ -90,16 +92,34 @@ const Alert = () => {
   return (
     <div
       tabIndex={0}
-      className="dropdown-content z-[9999] menu p-2 shadow bg-base-100 rounded-box w-80 "
+      className="dropdown-content z-[9999] menu p-2 shadow bg-base-100 rounded-box w-96"
     >
-      <div className="p-4">
+      <div className="p-3">
         <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-full bg-primary/10 text-primary">
+              <Bell size={18} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold">Notifications</p>
+              <p className="text-xs text-muted-foreground">
+                Recent activity on your account
+              </p>
+            </div>
+          </div>
+
           <div className="flex items-center gap-2">
+            {(alertCountData?.data?.unreadCount || 0) > 0 && (
+              <span className="badge badge-error badge-sm">
+                {alertCountData.data.unreadCount}
+              </span>
+            )}
+
             {(alertCountData?.data?.unreadCount || 0) > 0 && (
               <button
                 onClick={handleMarkAllAsRead}
                 disabled={markAllAsReadMutation.isPending}
-                className="btn btn-sm btn-ghost text-xs"
+                className="btn btn-xs btn-ghost"
               >
                 Mark all read
               </button>
@@ -108,44 +128,66 @@ const Alert = () => {
         </div>
 
         {isAlertsLoading ? (
-          <div className="flex justify-center py-4">
-            <div className="loading loading-spinner loading-sm"></div>
+          <div className="flex justify-center py-6">
+            <div className="loading loading-spinner loading-md"></div>
           </div>
         ) : (alertsData?.data?.alerts || []).length > 0 ? (
-          <div className="max-h-96 overflow-y-auto space-y-2 text-neutral-content ">
+          <div className="max-h-96 overflow-y-auto space-y-2">
             {(alertsData?.data?.alerts || []).map((alert) => (
               <div
                 key={alert._id}
-                className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                role="button"
+                onClick={() => {
+                  if (!alert.isRead) handleMarkAsRead(alert._id);
+                  if (alert.link) router.push(alert.link);
+                }}
+                className={`flex items-center gap-3 p-3 rounded-lg border transition-colors cursor-pointer hover:shadow-sm ${
                   alert.isRead
                     ? "bg-base-100 border-base-300"
-                    : "bg-blue-50 border-blue-200"
+                    : "bg-info/10 border-info/30"
                 }`}
-                onClick={() => !alert.isRead && handleMarkAsRead(alert._id)}
               >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">{alert.message}</p>
-                    <p className="text-xs text-gray-500 mt-1">
+                <div className="flex-shrink-0 mt-1">
+                  <div
+                    className={`w-10 h-10 rounded-full flex items-center justify-center text-primary-content ${alert.isRead ? "bg-base-content/20" : "bg-primary"}`}
+                  >
+                    <span className="text-xs font-semibold">
+                      {(alert.type || "A").slice(0, 1)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-medium truncate">
+                      {alert.message}
+                    </p>
+                    <p className="text-xs text-base-content/60 ml-2">
                       {formatAlertTime(alert.createdAt)}
                     </p>
                   </div>
-                  {!alert.isRead && (
-                    <div className="w-2 h-2 bg-blue-500 rounded-full ml-2 mt-1"></div>
+                  {alert.meta && (
+                    <p className="text-xs text-muted-foreground mt-1 truncate">
+                      {alert.meta}
+                    </p>
                   )}
                 </div>
+
+                {!alert.isRead && (
+                  <div className="w-2 h-2 bg-primary rounded-full mt-2"></div>
+                )}
               </div>
             ))}
           </div>
         ) : (
-          <div className="text-center py-8 text-gray-500">
-            <Bell size={32} className="mx-auto mb-2 opacity-50" />
-            <p>No notifications yet</p>
+          <div className="text-center py-8 text-base-content/60">
+            <Bell size={36} className="mx-auto mb-2 opacity-50" />
+            <p className="text-sm">No notifications yet</p>
           </div>
         )}
       </div>
     </div>
   );
-}
+};
 
-export default Alert
+export default Alert;

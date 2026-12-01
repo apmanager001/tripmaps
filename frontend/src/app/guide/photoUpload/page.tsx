@@ -18,22 +18,22 @@ const PhotoUploadPage = () => {
   return (
     <div className="min-h-screen bg-base-100">
       {/* Header */}
-      <div className="bg-primary text-primary-content py-8">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center gap-4 mb-4">
+      <div className="bg-base-200 bg-topo border-b border-base-300 py-10 md:py-14">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="flex flex-col items-start gap-3 mb-3">
             <Link
               href="/guide"
-              className="btn btn-ghost btn-sm text-primary-content"
+              className="btn btn-ghost btn-sm -ml-3 text-base-content/70"
             >
               <ArrowLeft size={16} />
               Back to Guide
             </Link>
             <div className="flex items-center gap-3">
-              <Camera size={28} />
-              <h1 className="text-3xl font-bold">Photo Upload & GPS</h1>
+              <Camera size={28} className="text-primary shrink-0" />
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Photo Upload & GPS</h1>
             </div>
           </div>
-          <p className="text-lg opacity-90">
+          <p className="text-lg text-base-content/70">
             Learn how to upload GPS-tagged photos and automatically create map
             locations.
           </p>
@@ -89,7 +89,7 @@ const PhotoUploadPage = () => {
                   <Camera size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">1. Take Photo</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Enable GPS on your camera/phone and take photos
                 </p>
               </div>
@@ -98,7 +98,7 @@ const PhotoUploadPage = () => {
                   <Upload size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">2. Upload to TripMaps</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Upload your photos using desktop/laptop
                 </p>
               </div>
@@ -107,7 +107,7 @@ const PhotoUploadPage = () => {
                   <MapPin size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">3. Auto-Create Locations</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   GPS data automatically creates map locations
                 </p>
               </div>
@@ -296,7 +296,7 @@ const PhotoUploadPage = () => {
                       <h4 className="font-semibold text-success">
                         Photos with GPS Data
                       </h4>
-                      <p className="text-sm text-neutral-600">
+                      <p className="text-sm text-base-content/70">
                         Automatically creates POIs with exact coordinates
                       </p>
                     </div>
@@ -307,7 +307,7 @@ const PhotoUploadPage = () => {
                       <h4 className="font-semibold text-warning">
                         Photos without GPS Data
                       </h4>
-                      <p className="text-sm text-neutral-600">
+                      <p className="text-sm text-base-content/70">
                         Creates POIs that you can manually position on the map
                       </p>
                     </div>
@@ -329,7 +329,7 @@ const PhotoUploadPage = () => {
                 <h4 className="font-semibold text-error mb-2">
                   &quot;No GPS data found&quot; Error
                 </h4>
-                <p className="text-sm text-neutral-600 mb-2">
+                <p className="text-sm text-base-content/70 mb-2">
                   This means your photo doesn&apos;t contain GPS coordinates.
                 </p>
                 <ul className="text-sm space-y-1 ml-4">
@@ -344,7 +344,7 @@ const PhotoUploadPage = () => {
               </div>
               <div>
                 <h4 className="font-semibold text-error mb-2">Upload Fails</h4>
-                <p className="text-sm text-neutral-600 mb-2">
+                <p className="text-sm text-base-content/70 mb-2">
                   If photos won&apos;t upload, check these common issues:
                 </p>
                 <ul className="text-sm space-y-1 ml-4">
@@ -358,7 +358,7 @@ const PhotoUploadPage = () => {
                 <h4 className="font-semibold text-error mb-2">
                   Wrong Location
                 </h4>
-                <p className="text-sm text-neutral-600 mb-2">
+                <p className="text-sm text-base-content/70 mb-2">
                   If the location is incorrect:
                 </p>
                 <ul className="text-sm space-y-1 ml-4">

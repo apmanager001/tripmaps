@@ -1,22 +1,18 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com";
-
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/dashboard", "/api/", "/_next/", "/admin/", "/private/"],
-      },
-      {
-        userAgent: "Googlebot",
-        allow: "/",
-        disallow: ["/dashboard", "/api/", "/_next/", "/admin/", "/private/"],
+        // Private/app-only areas. /_next/ is intentionally NOT blocked: search engines
+        // need the JS and CSS there to render pages. Embeds are allowed but carry noindex.
+        disallow: ["/dashboard", "/admin", "/newPOIUPLOAD", "/reset-password/", "/verify-email/", "/api/"],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

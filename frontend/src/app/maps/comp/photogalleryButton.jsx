@@ -40,8 +40,7 @@ const PhotoGalleryButton = ({
   return (
     <>
       <button
-        className="btn btn-xs md:btn-sm btn-soft btn-warning rounded-full tooltip tooltip-top"
-        data-tip="Photo Gallery"
+        className="btn btn-sm rounded-full gap-1.5 btn-ghost border border-base-300"
         aria-label="Open Photo Gallery"
         type="button"
         onClick={() => {
@@ -54,6 +53,7 @@ const PhotoGalleryButton = ({
         }}
       >
         <Images className="w-4 h-4" />
+        <span>Photos{photos?.length ? ` (${photos.length})` : ""}</span>
       </button>
 
       {openModal && (

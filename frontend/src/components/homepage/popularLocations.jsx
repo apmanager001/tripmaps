@@ -8,6 +8,7 @@ import EditPOIModal from "@/components/EditPOIModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 import { useAuthStore } from "@/store/useAuthStore";
 import { toast } from "react-hot-toast";
+import SectionHeader, { CardSkeleton } from "./SectionHeader";
 
 const fetchPopularPOIs = async () => {
   const response = await homepageApi.getPopularPOIs();
@@ -50,17 +51,29 @@ export default function PopularLocations() {
 
   if (isLoading)
     return (
-      <section className="my-12 px-6 flex flex-col justify-center items-center">
-        <h2 className="text-2xl font-semibold mb-6">Trending POIs</h2>
-        <div className="text-center">Loading popular POIs...</div>
+      <section className="py-16 px-6" id="popular-locations">
+        <div className="max-w-7xl mx-auto">
+        <SectionHeader
+          eyebrow="Trending places"
+          title="Where travelers are going"
+          description="The most-loved spots pinned by the community this month."
+        />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"><CardSkeleton count={3} aspect="aspect-[4/3]" /></div>
+        </div>
       </section>
     );
 
   if (error)
     return (
-      <section className="my-12 px-6 flex flex-col justify-center items-center">
-        <h2 className="text-2xl font-semibold mb-6">Trending POIs</h2>
-        <div className="text-center text-error">Failed to load POIs</div>
+      <section className="py-16 px-6" id="popular-locations">
+        <div className="max-w-7xl mx-auto">
+        <SectionHeader
+          eyebrow="Trending places"
+          title="Where travelers are going"
+          description="The most-loved spots pinned by the community this month."
+        />
+        <p className="text-error">Couldn&apos;t load places right now.</p>
+        </div>
       </section>
     );
 
@@ -167,22 +180,28 @@ export default function PopularLocations() {
 
   if (!data || data.length === 0) {
     return (
-      <section className="my-12 px-6 flex flex-col justify-center items-center">
-        <h2 className="text-2xl font-semibold mb-6">Trending POIs</h2>
-        <div className="text-center text-neutral-500">
-          No POIs available yet.
+      <section className="py-16 px-6" id="popular-locations">
+        <div className="max-w-7xl mx-auto">
+        <SectionHeader
+          eyebrow="Trending places"
+          title="Where travelers are going"
+          description="The most-loved spots pinned by the community this month."
+        />
+        <p className="text-base-content/60">No places pinned yet.</p>
         </div>
       </section>
     );
   }
 
   return (
-    <section
-      className="my-12 px-6 flex flex-col justify-center items-center"
-      id="popular-locations"
-    >
-      <h2 className="text-2xl font-semibold mb-6">Trending POIs</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 max-w-7xl w-full">
+    <section className="py-16 px-6" id="popular-locations">
+      <div className="max-w-7xl mx-auto">
+      <SectionHeader
+          eyebrow="Trending places"
+          title="Where travelers are going"
+          description="The most-loved spots pinned by the community this month."
+        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {data.map((poi) => (
           <POICard
             key={poi._id}
@@ -193,11 +212,11 @@ export default function PopularLocations() {
             showLikeButton={true}
             showFlagButton={true}
             mapLocation={false}
-            compact={true}
             className="cursor-pointer"
             onClick={() => router.push(`/point_of_interest/${poi._id}`)}
           />
         ))}
+      </div>
       </div>
 
       {/* Edit POI Modal */}

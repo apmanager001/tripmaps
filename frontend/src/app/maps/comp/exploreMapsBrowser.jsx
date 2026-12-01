@@ -1,24 +1,28 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   Search,
   MapPin,
-  Filter,
   Grid3x3,
   List,
-  Loader2,
   TrendingUp,
   Globe,
   Calendar,
   Users,
+  Map as MapIcon,
 } from "lucide-react";
 import { mapApi } from "@/lib/api";
 import MapCard from "@/components/MapCard";
 import { toast } from "react-hot-toast";
+import Link from "next/link";
+import { CardSkeleton } from "@/components/homepage/SectionHeader";
+import AreaSearch from "./AreaSearch";
 
 export default function ExploreMapsBrowser() {
-  const [searchQuery, setSearchQuery] = useState("");
+  const searchParams = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") || "");
   const [sortBy, setSortBy] = useState("popular"); // "popular", "recent", "views"
   const [viewMode, setViewMode] = useState("grid"); // "grid", "list"
   const [page, setPage] = useState(1);
@@ -120,97 +124,95 @@ export default function ExploreMapsBrowser() {
     toast.error("Failed to load maps. Please try again.");
   }
 
+  const sortOptions = [
+    { value: "popular", label: "Popular", icon: TrendingUp },
+    { value: "recent", label: "Recent", icon: Calendar },
+    { value: "views", label: "Most viewed", icon: Users },
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-base-200 via-base-100 to-base-200">
-      {/* Canonical URL for SEO */}
-      <link
-        rel="canonical"
-        href={`${
-          process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com"
-        }/maps`}
-      />
+    <div className="min-h-screen">
 
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-primary mb-4 flex items-center justify-center gap-3">
-            <Globe className="w-8 h-8" />
-            Explore Travel Maps
-          </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Discover amazing travel maps created by our community. Get inspired
-            by other travelers and find your next adventure.
+      {/* Page header */}
+      <div className="bg-base-200 bg-topo border-b border-base-300">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 pt-10 pb-8">
+          <p className="eyebrow mb-2">
+            <Globe size={14} /> Explore
           </p>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">
+            Discover travel maps
+          </h1>
+          <p className="text-base-content/70 max-w-2xl mb-6">
+            Real trips from real travelers. Get inspired and find your next adventure.
+          </p>
+
+          <form onSubmit={handleSearch} className="max-w-2xl">
+            <label className="input input-lg w-full bg-base-100 shadow-sm">
+              <Search className="w-5 h-5 opacity-50" />
+              <input
+                type="search"
+                placeholder="Search by place, trip name or description"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search maps"
+              />
+            </label>
+          </form>
         </div>
+      </div>
 
-        {/* Search and Filters */}
-        <div className="bg-base-100 rounded-2xl shadow-xl border border-base-300 p-6 mb-8">
-          <div className="flex flex-col lg:flex-row gap-4 items-center">
-            {/* Search Bar */}
-            <form onSubmit={handleSearch} className="flex-1 max-w-xl">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 z-50" />
-                <input
-                  type="text"
-                  placeholder="Search maps by name, location, or description..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="input input-bordered w-full pl-10 pr-4"
-                />
-              </div>
-            </form>
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+        {/* Toolbar */}
+        <div className="sticky top-16 z-20 -mx-4 px-4 md:mx-0 md:px-0 py-3 mb-6 bg-base-100/90 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
+          <div className={`flex items-center gap-2 overflow-x-auto ${viewMode === "map" ? "invisible" : ""}`}>
+            {sortOptions.map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                onClick={() => handleSortChange(value)}
+                aria-pressed={sortBy === value}
+                className={`btn btn-sm rounded-full ${
+                  sortBy === value ? "btn-primary" : "btn-ghost border border-base-300"
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {label}
+              </button>
+            ))}
+          </div>
 
-            {/* Sort Options */}
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">Sort by:</span>
-              <div className="join">
-                <button
-                  onClick={() => handleSortChange("popular")}
-                  className={`join-item btn btn-sm ${
-                    sortBy === "popular" ? "btn-primary" : "btn-outline"
-                  }`}
-                >
-                  <TrendingUp className="w-4 h-4 mr-1" />
-                  Popular
-                </button>
-                <button
-                  onClick={() => handleSortChange("recent")}
-                  className={`join-item btn btn-sm ${
-                    sortBy === "recent" ? "btn-primary" : "btn-outline"
-                  }`}
-                >
-                  <Calendar className="w-4 h-4 mr-1" />
-                  Recent
-                </button>
-                <button
-                  onClick={() => handleSortChange("views")}
-                  className={`join-item btn btn-sm ${
-                    sortBy === "views" ? "btn-primary" : "btn-outline"
-                  }`}
-                >
-                  <Users className="w-4 h-4 mr-1" />
-                  Most Viewed
-                </button>
-              </div>
-            </div>
-
-            {/* View Mode Toggle */}
+          <div className="flex items-center gap-3">
+            <span className={`text-sm text-base-content/60 ${viewMode === "map" ? "hidden" : ""}`} id="maps-results" aria-live="polite">
+              {isLoading ? (
+                "Loading…"
+              ) : (
+                <>
+                  {maps.length} map{maps.length !== 1 ? "s" : ""}
+                  {debouncedQuery && <> for &ldquo;{debouncedQuery}&rdquo;</>}
+                </>
+              )}
+            </span>
             <div className="join">
               <button
                 onClick={() => setViewMode("grid")}
-                className={`join-item btn btn-sm ${
-                  viewMode === "grid" ? "btn-primary" : "btn-outline"
-                }`}
-                title="Grid View"
+                className={`join-item btn btn-sm ${viewMode === "grid" ? "btn-active" : "btn-ghost"}`}
+                title="Grid view"
+                aria-pressed={viewMode === "grid"}
               >
                 <Grid3x3 className="w-4 h-4" />
               </button>
               <button
+                onClick={() => setViewMode("map")}
+                className={`join-item btn btn-sm ${viewMode === "map" ? "btn-active" : "btn-ghost"}`}
+                title="Search on a map"
+                aria-pressed={viewMode === "map"}
+              >
+                <MapIcon className="w-4 h-4" />
+              </button>
+              <button
                 onClick={() => setViewMode("list")}
-                className={`join-item btn btn-sm ${
-                  viewMode === "list" ? "btn-primary" : "btn-outline"
-                }`}
-                title="List View"
+                className={`join-item btn btn-sm ${viewMode === "list" ? "btn-active" : "btn-ghost"}`}
+                title="Single column view"
+                aria-pressed={viewMode === "list"}
               >
                 <List className="w-4 h-4" />
               </button>
@@ -218,146 +220,116 @@ export default function ExploreMapsBrowser() {
           </div>
         </div>
 
-        {/* Results Section */}
-        <div id="maps-results">
-          {/* Results Header */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <MapPin className="w-5 h-5 text-primary" />
-              <span className="font-medium">
-                {isLoading ? (
-                  "Loading maps..."
-                ) : (
-                  <>
-                    {maps.length} map{maps.length !== 1 ? "s" : ""} found
-                    {debouncedQuery && (
-                      <span className="text-gray-500">
-                        {" "}
-                        for "{debouncedQuery}"
-                      </span>
-                    )}
-                  </>
-                )}
-              </span>
-            </div>
+        {viewMode === "map" && <AreaSearch />}
+
+        {viewMode !== "map" && (<>
+        {/* Loading */}
+        {isLoading && (
+          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <CardSkeleton count={8} />
           </div>
+        )}
 
-          {/* Loading State */}
-          {isLoading && (
-            <div className="flex justify-center items-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
-              <span className="ml-2 text-lg">Loading amazing maps...</span>
+        {/* Empty */}
+        {!isLoading && maps.length === 0 && (
+          <div className="surface text-center py-16 px-6">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+              <MapPin className="w-8 h-8" />
             </div>
-          )}
-
-          {/* Empty State */}
-          {!isLoading && maps.length === 0 && (
-            <div className="text-center py-12 bg-base-100 rounded-2xl shadow-lg">
-              <MapPin className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-600 mb-2">
-                {debouncedQuery ? "No maps found" : "No maps available"}
-              </h3>
-              <p className="text-gray-500 mb-6">
-                {debouncedQuery
-                  ? "Try different search terms or explore popular maps."
-                  : "Be the first to create and share a travel map!"}
-              </p>
-              {debouncedQuery && (
-                <button
-                  onClick={() => {
-                    setSearchQuery("");
-                    setDebouncedQuery("");
-                  }}
-                  className="btn btn-primary"
-                >
-                  Clear Search
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Maps Grid/List */}
-          {!isLoading && maps.length > 0 && (
-            <>
-              <div
-                className={`grid gap-6 ${
-                  viewMode === "grid"
-                    ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                    : "grid-cols-1"
-                }`}
-              >
-                {maps.map((map) => (
-                  <MapCard
-                    key={map._id}
-                    map={map}
-                    showActions={true}
-                    className={viewMode === "list" ? "flex-row" : ""}
-                    compact={viewMode === "list"}
-                  />
-                ))}
-              </div>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="mt-8 flex justify-center">
-                  <div className="join">
-                    <button
-                      onClick={() => handlePageChange(page - 1)}
-                      disabled={page <= 1}
-                      className="join-item btn btn-outline"
-                    >
-                      Previous
-                    </button>
-
-                    {/* Page Numbers */}
-                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                      const pageNum = Math.max(1, page - 2) + i;
-                      if (pageNum > totalPages) return null;
-
-                      return (
-                        <button
-                          key={pageNum}
-                          onClick={() => handlePageChange(pageNum)}
-                          className={`join-item btn ${
-                            pageNum === page ? "btn-primary" : "btn-outline"
-                          }`}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    })}
-
-                    <button
-                      onClick={() => handlePageChange(page + 1)}
-                      disabled={page >= totalPages}
-                      className="join-item btn btn-outline"
-                    >
-                      Next
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Call to Action */}
-        {!isLoading && (
-          <div className="text-center mt-12 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl p-8">
-            <h3 className="text-2xl font-bold text-primary mb-4">
-              Share Your Travel Story
+            <h3 className="text-xl font-semibold mb-2">
+              {debouncedQuery ? "No maps match that search" : "No maps yet"}
             </h3>
-            <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
-              Have amazing travel photos? Create your own interactive map and
-              share your adventures with the community!
+            <p className="text-base-content/60 mb-6">
+              {debouncedQuery
+                ? "Try a different place name or browse popular maps."
+                : "Be the first to create and share a travel map!"}
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="/register" className="btn btn-primary btn-lg">
-                Join My Trip Maps
-              </a>
-              <a href="/guide" className="btn btn-outline btn-lg">
-                Learn How It Works
-              </a>
+            {debouncedQuery && (
+              <button
+                onClick={() => {
+                  setSearchQuery("");
+                  setDebouncedQuery("");
+                }}
+                className="btn btn-primary"
+              >
+                Clear search
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Results */}
+        {!isLoading && maps.length > 0 && (
+          <>
+            <div
+              className={`grid gap-6 ${
+                viewMode === "grid"
+                  ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  : "grid-cols-1 max-w-2xl mx-auto"
+              }`}
+            >
+              {maps.map((map) => (
+                <MapCard key={map._id} map={map} showActions={true} />
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <nav className="mt-10 flex justify-center" aria-label="Pagination">
+                <div className="join">
+                  <button
+                    onClick={() => handlePageChange(page - 1)}
+                    disabled={page <= 1}
+                    className="join-item btn btn-ghost border border-base-300"
+                  >
+                    Previous
+                  </button>
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    const pageNum = Math.max(1, page - 2) + i;
+                    if (pageNum > totalPages) return null;
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => handlePageChange(pageNum)}
+                        aria-current={pageNum === page ? "page" : undefined}
+                        className={`join-item btn border border-base-300 ${
+                          pageNum === page ? "btn-primary" : "btn-ghost"
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+                  <button
+                    onClick={() => handlePageChange(page + 1)}
+                    disabled={page >= totalPages}
+                    className="join-item btn btn-ghost border border-base-300"
+                  >
+                    Next
+                  </button>
+                </div>
+              </nav>
+            )}
+          </>
+        )}
+
+        </>)}
+
+        {/* CTA */}
+        {!isLoading && (
+          <div className="mt-16 surface bg-topo p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+              <h3 className="text-2xl font-bold tracking-tight mb-1">Got trip photos?</h3>
+              <p className="text-base-content/70 max-w-xl">
+                Turn them into a map like these in a few minutes. Your photos&apos; GPS does the work.
+              </p>
+            </div>
+            <div className="flex gap-3 shrink-0">
+              <Link href="/guide" className="btn btn-ghost border border-base-300">
+                How it works
+              </Link>
+              <Link href="/register" className="btn btn-primary">
+                Create your map
+              </Link>
             </div>
           </div>
         )}

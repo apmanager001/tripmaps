@@ -9,7 +9,7 @@ export default function UserStatus() {
   const { isLoading, isError } = useVerifyUser();
 
   if (isLoading) {
-    return <span className="text-neutral-500">Checking status...</span>;
+    return <span className="text-base-content/60">Checking status...</span>;
   }
 
   return (

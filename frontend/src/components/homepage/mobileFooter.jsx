@@ -1,94 +1,62 @@
 "use client";
 import React, { useState } from "react";
-import Image from "next/image";
+import Link from "next/link";
 import {
   House,
+  Compass,
   Bell,
   Menu,
   X,
   User,
-  MapPinned,
-  LocateFixed,
-  Search,
-  Settings,
-  Shield,
-  Info,
+  LogOut,
+  Plus,
+  LogIn,
   BookOpen,
+  Info,
+  Shield,
   FileText,
   Mail,
-  LogOut,
 } from "lucide-react";
-import toast from "react-hot-toast";
-import Link from "next/link";
-import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useVerifyUser } from "../utility/tanstack/verifyUser";
 import { performLogout } from "@/lib/performLogout";
+import { getDashboardTabs, dashboardHref } from "@/lib/navigation";
+import ThemeToggle from "@/components/ThemeToggle";
+import { Logo } from "./header";
+
+const infoLinks = [
+  { name: "User Guide", href: "/guide", icon: BookOpen },
+  { name: "About", href: "/about", icon: Info },
+  { name: "Contact", href: "/contact", icon: Mail },
+  { name: "Privacy", href: "/privacy", icon: Shield },
+  { name: "Terms", href: "/terms", icon: FileText },
+];
 
 const MobileFooter = () => {
-  const [active, setActive] = useState("home"); // 'home' | 'alerts' | 'menu'
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { isLoading: isAuthLoading } = useVerifyUser();
   const { user, clearUser } = useAuthStore();
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+  const currentTab = pathname === "/dashboard" ? searchParams.get("tab") : null;
 
-  // Configurable menu arrays (mirror headerMenu)
-  const dashboardTabs = [
-    { name: "My Dashboard", value: "", icon: <User size={16} /> },
-    {
-      name: "Create Map",
-      value: "Create Map",
-      icon: <MapPinned size={16} />,
-    },
-    { name: "Search", value: "Search", icon: <Search size={16} /> },
-    { name: "Settings", value: "Settings", icon: <Settings size={16} /> },
-    ...(user?.role === "admin"
-      ? [{ name: "Admin", value: "Admin", icon: <Shield size={16} /> }]
-      : []),
-  ];
-  const footerLinks = [
-    { name: "Home", href: "/", icon: <House size={16} /> },
-    { name: "Explore Maps", href: "/maps", icon: <MapPinned size={16} /> },
-    { name: "About", href: "/about", icon: <Info size={16} /> },
-    { name: "User Guide", href: "/guide", icon: <BookOpen size={16} /> },
-    { name: "Privacy Policy", href: "/privacy", icon: <Shield size={16} /> },
-    { name: "Terms of Service", href: "/terms", icon: <FileText size={16} /> },
-    { name: "Contact Us", href: "/contact", icon: <Mail size={16} /> },
-  ];
-  const otherLinks = [
-    {
-      name: "View Profile",
-      href: user ? `/profile/${user.username}` : "/login",
-      icon: <User size={16} />,
-    },
-    // { name: "Home", href: "/", icon: <House size={16} /> },
-  ];
+  const close = () => setDrawerOpen(false);
 
-  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
-  const handleOpenDrawer = () => {
-    setDrawerOpen(true);
-    setActive("menu");
-  };
-
-  const handleCloseDrawer = () => {
-    setDrawerOpen(false);
-  };
+  const dockItem = (active) =>
+    `${active ? "dock-active text-primary" : "text-base-content/70"}`;
 
   const handleLogout = async () => {
-    await performLogout({
-      clearUser,
-      queryClient,
-      router,
-      setIsLoggingOut,
-    });
+    await performLogout({ clearUser, queryClient, router, setIsLoggingOut });
+    close();
   };
 
   return (
-    <div className="z-50 md:hidden">
-      {/* DaisyUI drawer (right side) */}
+    <div className="md:hidden">
       <div className="drawer drawer-end">
         <input
           id="mobile-drawer"
@@ -98,218 +66,160 @@ const MobileFooter = () => {
           onChange={(e) => setDrawerOpen(e.target.checked)}
         />
         <div className="drawer-content">
-          <div className="dock">
-            <div className="">
-              <Image
-                src="/tripmap.webp"
-                alt="Trip Map"
-                className="w-14 h-14"
-                width={25}
-                height={50}
-              />
-            </div>
-            <Link
-              href="/"
-              onClick={() => setActive("home")}
-              className={active === "home" ? "dock-active" : ""}
-              aria-label="Home"
-            >
-              <House />
+          <nav
+            className="dock dock-md z-40 bg-base-100/95 backdrop-blur-md border-t border-base-300"
+            aria-label="Mobile"
+          >
+            <Link href="/" className={dockItem(pathname === "/")}>
+              <House size={20} />
               <span className="dock-label">Home</span>
             </Link>
+            <Link href="/maps" className={dockItem(pathname?.startsWith("/maps"))}>
+              <Compass size={20} />
+              <span className="dock-label">Explore</span>
+            </Link>
+
             {user ? (
-              <button
-                href="/dashboard?tab=alerts"
-                onClick={() => {
-                  setActive("alerts"), router.push("/dashboard?tab=Alerts");
-                }}
-                className={active === "Alerts" ? "dock-active" : ""}
-                aria-label="Alerts"
+              <Link
+                href={dashboardHref("Create Map")}
+                aria-label="Create map"
+                className="!flex-none"
               >
-                <Bell />
-                <span className="dock-label">Alerts</span>
-              </button>
+                <span className="w-12 h-12 -mt-5 rounded-2xl bg-primary text-primary-content shadow-lg shadow-primary/30 flex items-center justify-center">
+                  <Plus size={24} />
+                </span>
+              </Link>
             ) : (
-              <>
-                <Link
-                  href="/login"
-                  onClick={() => setActive("login")}
-                  className={active === "login" ? "dock-active" : ""}
-                  aria-label="Login"
-                >
-                  <User />
-                  <span className="dock-label">Login</span>
-                </Link>
-                <Link
-                  href="/maps"
-                  onClick={() => setActive("maps")}
-                  className={active === "maps" ? "dock-active" : ""}
-                  aria-label="Explore Maps"
-                >
-                  <MapPinned />
-                  <span className="dock-label">Explore Maps</span>
-                </Link>
-              </>
+              <Link href="/login" className={dockItem(pathname === "/login")}>
+                <LogIn size={20} />
+                <span className="dock-label">Log in</span>
+              </Link>
             )}
+
+            {user && (
+              <Link
+                href={dashboardHref("Alerts")}
+                className={dockItem(currentTab === "Alerts")}
+              >
+                <Bell size={20} />
+                <span className="dock-label">Alerts</span>
+              </Link>
+            )}
+
             <button
-              onClick={handleOpenDrawer}
-              className={active === "menu" ? "dock-active" : ""}
-              aria-label="Menu"
+              onClick={() => setDrawerOpen(true)}
+              className={dockItem(drawerOpen)}
+              aria-label="Open menu"
             >
-              <Menu />
+              <Menu size={20} />
               <span className="dock-label">Menu</span>
             </button>
-          </div>
+          </nav>
         </div>
-        <div className="drawer-side">
+
+        <div className="drawer-side z-50">
           <label
             htmlFor="mobile-drawer"
+            aria-label="Close menu"
             className="drawer-overlay"
-            onClick={handleCloseDrawer}
-          ></label>
-          <div className="w-64 bg-base-100 p-4 h-full">
-            {isAuthLoading ? (
-              <div className="text-sm text-neutral">Loading user...</div>
-            ) : !user ? (
-              <div className="relative h-full">
-                <div className="flex items-center justify-between mb-4">
-                  <div />
-                  <button
-                    className="btn btn-ghost btn-sm"
-                    onClick={handleCloseDrawer}
-                    aria-label="Close menu"
-                  >
-                    <X />
-                  </button>
+          />
+          <div className="w-72 min-h-full bg-base-100 flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-base-300">
+              <Logo />
+              <button
+                className="btn btn-ghost btn-sm btn-circle"
+                onClick={close}
+                aria-label="Close menu"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-2">
+              {isAuthLoading ? (
+                <div className="flex justify-center py-6">
+                  <span className="loading loading-spinner loading-sm" />
                 </div>
-                <div className="absolute bottom-4 flex flex-col gap-2 w-full">
+              ) : user ? (
+                <>
                   <Link
-                    href="/login"
-                    className="btn btn-ghost w-full"
-                    onClick={handleCloseDrawer}
+                    href={`/profile/${user.username}`}
+                    onClick={close}
+                    className="flex items-center gap-3 p-3 m-1 rounded-xl bg-base-200"
                   >
-                    Sign In
+                    <div className="avatar avatar-placeholder">
+                      <div className="w-10 rounded-full bg-primary text-primary-content">
+                        <span className="font-semibold">
+                          {(user.username || "?").charAt(0).toUpperCase()}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold truncate">{user.username}</p>
+                      <p className="text-xs text-base-content/60">View public profile</p>
+                    </div>
                   </Link>
-                  <Link
-                    href="/register"
-                    className="btn btn-primary w-full"
-                    onClick={handleCloseDrawer}
-                  >
-                    Register
-                  </Link>
-                </div>
-                <div className="my-4">
-                  {footerLinks.map((tab) => (
-                    <Link
-                      key={tab.name}
-                      href={tab.href}
-                      className="flex items-center gap-2 btn btn-ghost justify-start"
-                      onClick={() => {
-                        // close the drawer and let Next handle navigation
-                        handleCloseDrawer();
-                      }}
-                    >
-                      <span className="text-primary">{tab.icon}</span>
-                      <span>{tab.name}</span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between mb-4">
-                  <h4 className="font-semibold">Menu</h4>
-                  <button
-                    className="btn btn-ghost btn-sm"
-                    onClick={handleCloseDrawer}
-                    aria-label="Close menu"
-                  >
-                    <X />
-                  </button>
-                </div>
-
-                <nav className="flex flex-col gap-2">
-                  {dashboardTabs.map((tab) => (
-                    <button
-                      key={tab.value || tab.name}
-                      className={`flex items-center gap-2 btn btn-ghost justify-start ${
-                        active === tab.value ? "btn-primary" : ""
-                      }`}
-                      onClick={() => {
-                        setActive(tab.value);
-                        handleCloseDrawer();
-                        // navigate to dashboard tab
-                        router.push(
-                          `/dashboard?tab=${encodeURIComponent(tab.value)}`
-                        );
-                      }}
-                    >
-                      <span className="text-primary">{tab.icon}</span>
-                      <span>{tab.name}</span>
-                    </button>
-                  ))}
-                  {otherLinks.map((link) => (
-                    <button
-                      key={link.name}
-                      className="flex items-center gap-2 btn btn-ghost justify-start"
-                      onClick={() => {
-                        handleCloseDrawer();
-                        router.push(link.href);
-                      }}
-                    >
-                      <span className="text-primary">{link.icon}</span>
-                      <span>{link.name}</span>
-                    </button>
-                  ))}
-
-                  {/* Other Links */}
-
-                  <div className="border-t border-base-300 my-2"></div>
-                  <div className="my-4">
-                    {footerLinks.map((tab) => (
-                      <Link
-                        key={tab.name}
-                        href={tab.href}
-                        className="flex items-center gap-2 btn btn-ghost justify-start"
-                        onClick={() => {
-                          // close the drawer and let Next handle navigation
-                          handleCloseDrawer();
-                        }}
-                      >
-                        <span className="text-primary">{tab.icon}</span>
-                        <span>{tab.name}</span>
-                      </Link>
+                  <ul className="menu w-full">
+                    <li className="menu-title">Dashboard</li>
+                    {getDashboardTabs(user).map(({ value, label, icon: Icon }) => (
+                      <li key={value}>
+                        <Link
+                          href={dashboardHref(value)}
+                          onClick={close}
+                          className={currentTab === value ? "menu-active" : ""}
+                        >
+                          <Icon size={18} />
+                          {label}
+                        </Link>
+                      </li>
                     ))}
-                  </div>
-                  <div className="absolute bottom-4 w-full pr-7">
-                    <button
-                      onClick={handleLogout}
-                      disabled={isLoggingOut}
-                      className={`btn btn-error btn-soft w-full rounded-xl ${
-                        isLoggingOut
-                          ? "opacity-50 cursor-not-allowed bg-base-200"
-                          : "hover:bg-error/10 hover:text-error hover:shadow-md"
-                      }`}
-                      title="Logout"
+                  </ul>
+                </>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 p-2">
+                  <Link href="/login" className="btn btn-ghost border border-base-300" onClick={close}>
+                    Log in
+                  </Link>
+                  <Link href="/register" className="btn btn-primary" onClick={close}>
+                    Sign up
+                  </Link>
+                </div>
+              )}
+
+              <ul className="menu w-full">
+                <li className="menu-title">My Trip Maps</li>
+                {infoLinks.map(({ name, href, icon: Icon }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={close}
+                      className={pathname === href ? "menu-active" : ""}
                     >
-                      <span className="mr-3">
-                        {isLoggingOut ? (
-                          <div className="loading loading-spinner loading-xs"></div>
-                        ) : (
-                          <LogOut
-                            size={20}
-                            className="group-hover:scale-110 transition-transform duration-200"
-                          />
-                        )}
-                      </span>
-                      <span className="inline font-medium text-error">
-                        Logout
-                      </span>
-                    </button>
-                  </div>
-                </nav>
-              </>
-            )}
+                      <Icon size={18} />
+                      {name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="p-3 border-t border-base-300 space-y-1">
+              <ThemeToggle showLabel className="w-full" />
+              {user && (
+                <button
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="btn btn-ghost w-full justify-start gap-2 text-error"
+                >
+                  {isLoggingOut ? (
+                    <span className="loading loading-spinner loading-xs" />
+                  ) : (
+                    <LogOut size={18} />
+                  )}
+                  Log out
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -466,7 +466,7 @@ const AddMapPOIS = () => {
           <h2 className="text-3xl sm:text-4xl font-bold text-primary mb-2">
             Create Map from Photos
           </h2>
-          <p className="text-neutral-600 text-lg">
+          <p className="text-base-content/70 text-lg">
             Upload photos to automatically create POIs and build your map
           </p>
         </div>
@@ -514,7 +514,7 @@ const AddMapPOIS = () => {
               <h3 className="text-lg font-semibold text-primary">
                 Upload Photos
               </h3>
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm text-base-content/70">
                 Drag and drop photos or click to browse. GPS-tagged photos will
                 automatically create POIs.
               </p>
@@ -553,7 +553,7 @@ const AddMapPOIS = () => {
                     ? "Drop photos here"
                     : "Drag and drop photos here"}
                 </p>
-                <p className="text-sm text-neutral-600 mb-4">
+                <p className="text-sm text-base-content/70 mb-4">
                   or click to browse files
                 </p>
 
@@ -566,7 +566,7 @@ const AddMapPOIS = () => {
                 </button>
               </div>
 
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-base-content/60">
                 Supports GPS-tagged photos for automatic location detection
               </p>
             </div>
@@ -585,7 +585,7 @@ const AddMapPOIS = () => {
                   <h3 className="text-lg font-semibold text-primary">
                     POIs to Add ({poiArray.length})
                   </h3>
-                  <p className="text-sm text-neutral-600">
+                  <p className="text-sm text-base-content/70">
                     Edit details and add more photos to each POI
                   </p>
                 </div>
@@ -753,7 +753,7 @@ const AddMapPOIS = () => {
 
                           {/* Primary badge */}
                           {photo.isPrimary && (
-                            <div className="absolute top-1 left-1 bg-primary text-white text-xs px-1 rounded">
+                            <div className="absolute top-1 left-1 bg-primary text-primary-content text-xs px-1 rounded">
                               Primary
                             </div>
                           )}

@@ -21,22 +21,22 @@ const CreatingMapsPage = () => {
   return (
     <div className="min-h-screen bg-base-100">
       {/* Header */}
-      <div className="bg-primary text-primary-content py-8">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center gap-4 mb-4">
+      <div className="bg-base-200 bg-topo border-b border-base-300 py-10 md:py-14">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="flex flex-col items-start gap-3 mb-3">
             <Link
               href="/guide"
-              className="btn btn-ghost btn-sm text-primary-content"
+              className="btn btn-ghost btn-sm -ml-3 text-base-content/70"
             >
               <ArrowLeft size={16} />
               Back to Guide
             </Link>
             <div className="flex items-center gap-3">
-              <Map size={28} />
-              <h1 className="text-3xl font-bold">Creating Maps</h1>
+              <Map size={28} className="text-primary shrink-0" />
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Creating Maps</h1>
             </div>
           </div>
-          <p className="text-lg opacity-90">
+          <p className="text-lg text-base-content/70">
             Learn how to create and organize your travel maps effectively.
           </p>
         </div>
@@ -62,7 +62,7 @@ const CreatingMapsPage = () => {
                   <Map size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Organize Locations</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Group related places into themed maps
                 </p>
               </div>
@@ -71,7 +71,7 @@ const CreatingMapsPage = () => {
                   <Globe size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Visual Stories</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Create visual narratives of your adventures
                 </p>
               </div>
@@ -80,7 +80,7 @@ const CreatingMapsPage = () => {
                   <Users size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Share Experiences</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Share your maps with friends and family
                 </p>
               </div>
@@ -181,7 +181,7 @@ const CreatingMapsPage = () => {
                     <h4 className="font-semibold mb-2 text-primary">
                       Option 1: Photo Upload
                     </h4>
-                    <p className="text-sm text-neutral-600 mb-3">
+                    <p className="text-sm text-base-content/70 mb-3">
                       Upload GPS-tagged photos to automatically create locations
                     </p>
                     <Link
@@ -195,7 +195,7 @@ const CreatingMapsPage = () => {
                     <h4 className="font-semibold mb-2 text-primary">
                       Option 2: Manual Entry
                     </h4>
-                    <p className="text-sm text-neutral-600 mb-3">
+                    <p className="text-sm text-base-content/70 mb-3">
                       Add locations manually by clicking on the map
                     </p>
                     <Link
@@ -298,7 +298,7 @@ const CreatingMapsPage = () => {
                     <Eye size={16} className="text-success" />
                     <h4 className="font-semibold text-success">Public</h4>
                   </div>
-                  <p className="text-sm text-neutral-600">
+                  <p className="text-sm text-base-content/70">
                     Anyone can view your map
                   </p>
                 </div>
@@ -307,7 +307,7 @@ const CreatingMapsPage = () => {
                     <Users size={16} className="text-warning" />
                     <h4 className="font-semibold text-warning">Shared</h4>
                   </div>
-                  <p className="text-sm text-neutral-600">
+                  <p className="text-sm text-base-content/70">
                     Only people with the link can view
                   </p>
                 </div>
@@ -316,7 +316,7 @@ const CreatingMapsPage = () => {
                     <EyeOff size={16} className="text-error" />
                     <h4 className="font-semibold text-error">Private</h4>
                   </div>
-                  <p className="text-sm text-neutral-600">
+                  <p className="text-sm text-base-content/70">
                     Only you can view your map
                   </p>
                 </div>
@@ -361,12 +361,12 @@ const CreatingMapsPage = () => {
                 Deleting Maps
               </h3>
               <div className="bg-error/10 border border-error/20 rounded-lg p-4">
-                <p className="text-sm text-neutral-600 mb-2">
+                <p className="text-sm text-base-content/70 mb-2">
                   <strong>Warning:</strong> Deleting a map will permanently
                   remove all locations and photos associated with it. This
                   action cannot be undone.
                 </p>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Consider making a map private instead of deleting it if you
                   want to preserve your memories.
                 </p>

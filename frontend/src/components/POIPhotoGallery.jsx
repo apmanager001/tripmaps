@@ -23,7 +23,6 @@ const POIPhotoGallery = ({
   const [hasDragged, setHasDragged] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const containerRef = useRef(null);
-
   // Ensure we're on the client side for portal rendering
   useEffect(() => {
     setIsClient(true);

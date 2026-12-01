@@ -1,307 +1,220 @@
-// UploadStepPhotos.jsx
 "use client";
-import { useRef, useState, useEffect } from "react";
-import {
-  Upload,
-  Trash2,
-  Locate,
-  LocateOff,
-  MessageCircleWarning,
-} from "lucide-react";
+import { useRef, useState } from "react";
+import { Upload, X, MapPin, MapPinOff, CalendarDays, ImagePlus, ArrowRight, Info } from "lucide-react";
 import { toast } from "react-hot-toast";
 import EXIF from "exif-js";
-
-// Keep a module-level toast id so we can dismiss any previous instance
-let mobileToastId = null;
+import { newId } from "@/lib/grouping";
 
 const MAX_POIS = 25;
 const MAX_PHOTOS_PER_POI = 3;
+const MAX_PHOTOS = MAX_POIS * MAX_PHOTOS_PER_POI;
 
-export default function UploadStepPhotos({ allPhotos, setAllPhotos, onNext }) {
+function toDecimal(gps, ref) {
+  if (!gps) return null;
+  const [d, m, s] = gps.map(Number);
+  let dec = d + m / 60 + s / 3600;
+  if (ref === "S" || ref === "W") dec = -dec;
+  return Number.isFinite(dec) ? dec : null;
+}
+
+function formatExifDate(dateString) {
+  try {
+    const [datePart, timePart = "00:00:00"] = dateString.split(" ");
+    const [year, month, day] = datePart.split(":");
+    const [hour, minute, second] = timePart.split(":");
+    const d = new Date(year, month - 1, day, hour, minute, second);
+    return isNaN(d.getTime()) ? null : d.toISOString();
+  } catch {
+    return null;
+  }
+}
+
+/** Read GPS + capture date from a photo's EXIF data. */
+function readExif(file) {
+  return new Promise((resolve) => {
+    const previewUrl = URL.createObjectURL(file);
+    const base = { id: newId("photo"), file, previewUrl, lat: null, lng: null, dateVisited: null };
+    try {
+      EXIF.getData(file, function () {
+        const exif = EXIF.getAllTags(this) || {};
+        let lat = null, lng = null;
+        if (exif.GPSLatitude && exif.GPSLongitude) {
+          lat = toDecimal(exif.GPSLatitude, exif.GPSLatitudeRef);
+          lng = toDecimal(exif.GPSLongitude, exif.GPSLongitudeRef);
+        }
+        const raw = exif.DateTimeOriginal || exif.DateTime || exif.CreateDate;
+        const dateVisited = raw ? formatExifDate(raw) : null;
+        resolve({
+          ...base,
+          lat,
+          lng,
+          dateVisited: dateVisited || (file.lastModified ? new Date(file.lastModified).toISOString() : null),
+          dateFromExif: !!dateVisited,
+        });
+      });
+    } catch {
+      resolve(base);
+    }
+  });
+}
+
+export default function UploadStepPhotos({ allPhotos, setAllPhotos, onNext, onPhotosChanged }) {
   const fileInputRef = useRef(null);
   const [agreedBackup, setAgreedBackup] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [poiArray, setPoiArray] = useState([]);
+  const [reading, setReading] = useState(0);
 
-  // Helper: convert EXIF GPS to decimal
-  function toDecimal(gps, ref) {
-    if (!gps) return null;
-    const [d, m, s] = gps;
-    let dec = d + m / 60 + s / 3600;
-    if (ref === "S" || ref === "W") dec = -dec;
-    return dec;
-  }
-  if (typeof window !== "undefined" && !window.EXIF) {
-    window.EXIF = EXIF;
-  }
-  const formatExifDate = (dateString) => {
-    // Convert EXIF date format (YYYY:MM:DD HH:mm:ss) to ISO string
-    const [datePart, timePart] = dateString.split(" ");
-    const [year, month, day] = datePart.split(":");
-    const [hour, minute, second] = timePart.split(":");
-    return new Date(year, month - 1, day, hour, minute, second).toISOString();
-  };
-  // Extract EXIF GPS and attach lat/lng and previewUrl directly to photo object
-  const extractExifAndAttach = (file, cb) => {
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      const image = new window.Image();
-      image.src = e.target.result;
-      image.onload = function () {
-        if (typeof window.EXIF !== "undefined" && window.EXIF.getData) {
-          window.EXIF.getData(image, function () {
-            const exif = window.EXIF.getAllTags(this);
-            let lat = null,
-              lng = null,
-              dateVisited = null;
-            if (exif.GPSLatitude && exif.GPSLongitude) {
-              lat = toDecimal(exif.GPSLatitude, exif.GPSLatitudeRef);
-              lng = toDecimal(exif.GPSLongitude, exif.GPSLongitudeRef);
-            }
-            if (exif.DateTimeOriginal) {
-              dateVisited = formatExifDate(exif.DateTimeOriginal);
-            } else if (exif.DateTime) {
-              dateVisited = formatExifDate(exif.DateTime);
-            } else if (exif.CreateDate) {
-              dateVisited = formatExifDate(exif.CreateDate);
-            }
-            const previewUrl = URL.createObjectURL(file);
-            cb({ file, previewUrl, lat, lng, dateVisited });
-          });
-        } else {
-          const previewUrl = URL.createObjectURL(file);
-          cb({ file, previewUrl });
-        }
-      };
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleFiles = (files) => {
-    const validFiles = Array.from(files).filter((file) =>
-      file.type.startsWith("image/")
-    );
-    if (validFiles.length + allPhotos.length > MAX_POIS * MAX_PHOTOS_PER_POI) {
-      toast.error(
-        `You can upload up to ${MAX_POIS * MAX_PHOTOS_PER_POI} photos in total.`
-      );
+  const handleFiles = async (files) => {
+    const valid = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (!valid.length) return;
+    if (valid.length + allPhotos.length > MAX_PHOTOS) {
+      toast.error(`You can add up to ${MAX_PHOTOS} photos per map.`);
       return;
     }
-    // For each file, extract EXIF and add to allPhotos
-    let processed = 0;
-    const newFiles = [];
-    validFiles.forEach((file) => {
-      extractExifAndAttach(file, (photoObj) => {
-        newFiles.push(photoObj);
-        processed++;
-        if (processed === validFiles.length) {
-          setAllPhotos((prev) => [...prev, ...newFiles]);
-        }
+    setReading(valid.length);
+    const read = await Promise.all(valid.map(readExif));
+    setReading(0);
+    setAllPhotos((prev) => [...prev, ...read]);
+    onPhotosChanged?.();
+    const withGps = read.filter((p) => p.lat != null).length;
+    if (withGps < read.length) {
+      toast(`${read.length - withGps} photo${read.length - withGps === 1 ? "" : "s"} had no location. You can place them on the map in the next step.`, {
+        icon: "📍",
       });
-    });
-  };
-
-  const handleFileInput = (e) => {
-    handleFiles(e.target.files);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    handleFiles(e.dataTransfer.files);
-  };
-
-  const handleRemovePhoto = (idx) => {
-    setAllPhotos((prev) => prev.filter((_, i) => i !== idx));
-  };
-
-  const toastFunction = () => {
-    // Custom caution-style toast that requires explicit dismissal
-    // Dismiss any previous mobile toast instance so we don't get duplicates
-    if (mobileToastId) {
-      try {
-        toast.dismiss(mobileToastId);
-      } catch (e) {}
-      mobileToastId = null;
     }
-
-    mobileToastId = toast(
-      (t) => (
-        <div className="max-w-md w-full border-l-4 border-warning p-4 rounded-md flex items-start justify-between shadow-md bg-amber-50">
-          <div className="flex items-start gap-3">
-            <div>
-              <div className="flex justify-left items-center gap-2">
-                <MessageCircleWarning className="text-warning text-2xl mt-0.5" />
-                <div className="font-semibold text-warning">Heads up</div>
-                {/* <div className="text-yellow-700 text-lg mt-0.5">⚠️</div> */}
-              </div>
-              <div className="text-sm text-warning">
-                Unfortunately, on mobile devices photos won't have GPS info. You
-                can manually add location info or upload from a desktop for
-                automatic GPS extraction.
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={() => toast.dismiss(t.id)}
-            aria-label="Dismiss"
-            className="ml-4 text-warning text-xl"
-          >
-            ✕
-          </button>
-        </div>
-      ),
-      {
-        duration: Infinity,
-        position: "top-center",
-        // make the outer wrapper transparent and remove default shadow/padding
-        style: {
-          background: "transparent",
-          border: "none",
-          padding: 0,
-          boxShadow: "none",
-        },
-      }
-    );
   };
 
-  // Show mobile-only toast once when component mounts on narrow screens
-  useEffect(() => {
-    const isMobile = typeof window !== "undefined" && window.innerWidth <= 768;
-    if (!isMobile) return;
-    toastFunction();
-    return () => {
-      // do not auto-dismiss the toast here (we want user to dismiss), but keep id for future dismiss
-    };
-  }, []);
+  const removePhoto = (id) => {
+    setAllPhotos((prev) => {
+      const p = prev.find((x) => x.id === id);
+      if (p?.previewUrl) URL.revokeObjectURL(p.previewUrl);
+      return prev.filter((x) => x.id !== id);
+    });
+    onPhotosChanged?.();
+  };
+
+  const withGps = allPhotos.filter((p) => p.lat != null && p.lng != null).length;
+  const withDate = allPhotos.filter((p) => p.dateVisited).length;
 
   return (
-    <div className="w-full max-w-xl mx-auto px-4 md:px-2">
+    <div className="max-w-4xl mx-auto">
+      <div className="mb-6">
+        <h2 className="text-xl font-semibold">Add your trip photos</h2>
+        <p className="text-sm text-base-content/70">
+          We read where and when each photo was taken, then group them into places for you.
+        </p>
+      </div>
+
       <div
-        className={`h-96 md:h-full border-2 border-dashed rounded-lg md:p-8 text-center transition-colors ${
-          isDragOver
-            ? "border-primary bg-primary/5"
-            : "border-base-300 hover:border-primary/50"
-        }`}
+        className={`relative rounded-2xl border-2 border-dashed transition-colors text-center px-6 ${
+          allPhotos.length ? "py-8" : "py-14"
+        } ${isDragOver ? "border-primary bg-primary/5" : "border-base-300 hover:border-primary/50 bg-base-200/50"}`}
         onDragOver={(e) => {
           e.preventDefault();
           setIsDragOver(true);
         }}
         onDragLeave={() => setIsDragOver(false)}
-        onDrop={handleDrop}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragOver(false);
+          handleFiles(e.dataTransfer.files);
+        }}
       >
         <input
           ref={fileInputRef}
           type="file"
           accept="image/*"
           multiple
-          onChange={handleFileInput}
+          onChange={(e) => {
+            handleFiles(e.target.files);
+            e.target.value = "";
+          }}
           className="hidden"
         />
-        <div className="space-y-4">
-          <div className="p-4 bg-base-100 rounded-full w-16 h-16 mx-auto flex items-center justify-center">
-            <Upload size={24} className="text-primary" />
-          </div>
-          <div>
-            <p className="text-lg font-medium text-primary mb-2">
-              {isDragOver ? "Drop photos here" : "Drag and drop photos here"}
-            </p>
-            <p className="text-sm text-neutral-600 mb-4">
-              or click to browse files
-            </p>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="btn btn-primary"
-            >
-              <Upload size={16} /> Choose Photos
-            </button>
-          </div>
-          <p className="text-xs text-neutral-500">
-            Max {MAX_POIS * MAX_PHOTOS_PER_POI} photos. Each POI can have up to{" "}
-            {MAX_PHOTOS_PER_POI} photos.
-          </p>
+        <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+          {reading ? <span className="loading loading-spinner" /> : <ImagePlus size={26} />}
         </div>
+        <p className="font-medium mb-1">
+          {reading ? `Reading ${reading} photo${reading === 1 ? "" : "s"}…` : isDragOver ? "Drop to add photos" : "Drag photos here"}
+        </p>
+        <p className="text-sm text-base-content/60 mb-4">
+          JPG or PNG straight from your camera works best. Up to {MAX_PHOTOS} photos.
+        </p>
+        <button onClick={() => fileInputRef.current?.click()} className="btn btn-primary" disabled={!!reading}>
+          <Upload size={16} /> Choose photos
+        </button>
       </div>
+
+      <div className="mt-3 flex items-start gap-2 text-xs text-base-content/60">
+        <Info size={14} className="shrink-0 mt-0.5" />
+        <span>
+          Phones often remove location data when sharing or uploading through a browser. If photos
+          show no location, upload the original files from a computer, or place them by hand in the next step.
+        </span>
+      </div>
+
       {allPhotos.length > 0 && (
-        <div className="mt-6">
-          <h4 className="font-semibold mb-2">
-            Uploaded Photos ({allPhotos.length})
-          </h4>
-          <div className="grid grid-cols-3 md:grid-cols-5 gap-2">
-            {allPhotos.map((photoObj, idx) => (
-              <div key={idx} className="relative group">
-                <img
-                  src={photoObj.previewUrl}
-                  alt={`Photo ${idx + 1}`}
-                  className="w-full h-20 object-cover rounded-lg"
-                />
+        <div className="mt-8">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
+            <h3 className="font-semibold">{allPhotos.length} photos</h3>
+            <span className="badge badge-soft badge-success gap-1">
+              <MapPin size={12} /> {withGps} with location
+            </span>
+            {withGps < allPhotos.length && (
+              <span className="badge badge-soft badge-warning gap-1">
+                <MapPinOff size={12} /> {allPhotos.length - withGps} without
+              </span>
+            )}
+            <span className="badge badge-ghost gap-1">
+              <CalendarDays size={12} /> {withDate} dated
+            </span>
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+            {allPhotos.map((p) => (
+              <div key={p.id} className="relative group aspect-square rounded-xl overflow-hidden bg-base-200">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.previewUrl} alt="" className="w-full h-full object-cover" />
                 <button
                   type="button"
-                  className="absolute top-1 right-1 bg-base-100/80 rounded-full p-1 text-error hover:bg-error hover:text-white transition-opacity opacity-80 group-hover:opacity-100 cursor-pointer"
-                  onClick={() => handleRemovePhoto(idx)}
+                  className="absolute top-1.5 right-1.5 btn btn-xs btn-circle border-0 bg-black/55 text-white hover:bg-error opacity-90 md:opacity-0 group-hover:opacity-100 transition-opacity"
+                  onClick={() => removePhoto(p.id)}
                   aria-label="Remove photo"
                 >
-                  <Trash2 size={16} />
+                  <X size={12} />
                 </button>
-                <button
-                  type="button"
-                  className={`absolute bottom-1 right-1 bg-base-100/80 rounded-full p-1 transition-opacity opacity-80 group-hover:opacity-100 tooltip tooltip-left`}
-                  aria-label="Location on photo"
-                  data-tip={
-                    photoObj.lat && photoObj.lng
-                      ? "Has GPS info"
-                      : "No GPS info"
-                  }
-                  disabled={!(photoObj.lat && photoObj.lng)}
+                <span
+                  className={`absolute bottom-1.5 left-1.5 w-6 h-6 rounded-full flex items-center justify-center backdrop-blur-sm ${
+                    p.lat != null ? "bg-success/90 text-success-content" : "bg-black/55 text-white/80"
+                  }`}
+                  title={p.lat != null ? "Has location" : "No location"}
                 >
-                  {photoObj.lat && photoObj.lng ? (
-                    <Locate size={16} className="text-info" />
-                  ) : (
-                    <LocateOff size={16} className="text-neutral-500" />
-                  )}
-                </button>
+                  {p.lat != null ? <MapPin size={12} /> : <MapPinOff size={12} />}
+                </span>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      <div className="mt-4 flex justify-center">
-        <label className="label cursor-pointer">
+      <div className="mt-8 pt-5 border-t border-base-300 flex flex-col sm:flex-row sm:items-center gap-4">
+        <label className="flex items-start gap-3 cursor-pointer text-sm flex-1">
           <input
             type="checkbox"
-            className="checkbox checkbox-sm checkbox-info mr-3"
+            className="checkbox checkbox-sm checkbox-primary mt-0.5"
             checked={agreedBackup}
             onChange={(e) => setAgreedBackup(e.target.checked)}
           />
-          <div className="flex flex-col label-text text-sm w-72 text-wrap">
           <span>
-            I understand uploading photos is not photo storage.
+            I understand My Trip Maps isn&apos;t photo backup.{" "}
+            <span className="font-semibold">I&apos;ll keep my own copies.</span>
           </span>
-          <span className="font-bold">
-            I am responsible for backing up my photos.
-          </span>
-          </div>
         </label>
-      </div>
-
-      <div className="flex justify-end mt-4">
         <button
           className="btn btn-primary"
-          onClick={() => {
-            if (allPhotos.length === 0) return;
-            if (!agreedBackup) {
-              toast.error(
-                "Please confirm you have backed up your photos before continuing."
-              );
-              return;
-            }
-            onNext();
-          }}
-          disabled={allPhotos.length === 0 || !agreedBackup}
+          onClick={onNext}
+          disabled={allPhotos.length === 0 || !agreedBackup || !!reading}
         >
-          Next: Organize POIs
+          Organize places <ArrowRight size={16} />
         </button>
       </div>
     </div>

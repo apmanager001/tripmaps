@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import Maps from "../../dashboard/comp/maps/map";
+import MapExplorer from "@/components/maps/MapExplorer";
+import ShareMapDialog from "@/components/ShareMapDialog";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import SharedButtons from "../../dashboard/comp/maps/shareButtons";
 import InstagramShare from "@/components/utility/InstagramShare";
@@ -62,7 +63,8 @@ export default function IndividualMaps({ id }) {
   const [showAddPOIModal, setShowAddPOIModal] = useState(false);
 
   // Navigation state
-  const [navigateToCoordinates, setNavigateToCoordinates] = useState(null);
+  const [focusPoiId, setFocusPoiId] = useState(null);
+  const skipScrollRef = useRef(true); // don't jump to the list on first render
 
   // Sort state
   const [sortBy, setSortBy] = useState("date_visited"); // 'date_visited' or 'locationName'
@@ -260,12 +262,14 @@ export default function IndividualMaps({ id }) {
   };
 
   const handleNavigateToMap = (coordinates) => {
-    setNavigateToCoordinates(coordinates);
-
-    // Reset coordinates after a short delay to allow for future navigation
-    setTimeout(() => {
-      setNavigateToCoordinates(null);
-    }, 100);
+    const poi = pois.find(
+      (p) => Math.abs(p.lat - coordinates.lat) < 1e-9 && Math.abs(p.lng - coordinates.lng) < 1e-9
+    );
+    if (!poi) return;
+    // Change the value even when re-focusing the same place
+    setFocusPoiId(null);
+    setTimeout(() => setFocusPoiId(poi._id), 0);
+    document.querySelector("[data-map-top]")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const copyToClipboard = (text) => {
@@ -384,10 +388,11 @@ export default function IndividualMaps({ id }) {
 
   // Scroll to POI section when page changes
   useEffect(() => {
-    const poiSection = document.getElementById("poi-section");
-    if (poiSection) {
-      poiSection.scrollIntoView({ behavior: "smooth" });
+    if (skipScrollRef.current) {
+      skipScrollRef.current = false;
+      return;
     }
+    document.getElementById("poi-section")?.scrollIntoView({ behavior: "smooth" });
   }, [currentPage]);
 
   const formatDate = (dateString) => {
@@ -409,369 +414,169 @@ export default function IndividualMaps({ id }) {
 
   if (error) {
     return (
-      <div className="alert alert-error">
-        <span>Error fetching map data: {error.message}</span>
+      <div className="max-w-xl mx-auto my-16 px-4">
+        <div role="alert" className="alert alert-error alert-soft">
+          <span>Couldn&apos;t load this map: {error.message}</span>
+        </div>
       </div>
     );
   }
 
   if (!mapData || !pois) {
     return (
-      <div className="alert alert-warning">
-        <span>Map not found or no data available.</span>
+      <div className="max-w-xl mx-auto my-16 px-4 text-center">
+        <h1 className="text-2xl font-bold mb-2">Map not found</h1>
+        <p className="text-base-content/70 mb-6">It may be private or have been removed.</p>
+        <Link href="/maps" className="btn btn-primary">Explore other maps</Link>
       </div>
     );
   }
   return (
-    <div className="min-h-screen bg-gradient-to-br from-base-200 via-base-100 to-base-200">
-      {/* Canonical URL for SEO */}
-      <link
-        rel="canonical"
-        href={`${
-          process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com"
-        }/maps/${id}`}
-      />
+    <div className="min-h-screen">
 
-      {/* Structured Data for Map */}
-      {mapData && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "CreativeWork",
-              name: mapData.mapName,
-              description: `Travel map created by ${
-                mapUser?.username || "Unknown"
-              }`,
-              author: {
-                "@type": "Person",
-                name: mapUser?.username || "Unknown",
-                url: mapUser?.username
-                  ? `${
-                      process.env.NEXT_PUBLIC_SITE_URL ||
-                      "https://mytripmaps.com"
-                    }/profile/${mapUser.username}`
-                  : undefined,
-              },
-              dateCreated: mapData.createdAt,
-              dateModified: mapData.updatedAt,
-              url: `${
-                process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com"
-              }/maps/${mapData._id}`,
-              image: "/tripmap.webp",
-              publisher: {
-                "@type": "Organization",
-                name: "My Trip Maps",
-                url:
-                  process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com",
-              },
-              mainEntity: pois.map((poi) => ({
-                "@type": "Place",
-                name: poi.locationName,
-                geo: {
-                  "@type": "GeoCoordinates",
-                  latitude: poi.lat,
-                  longitude: poi.lng,
-                },
-                description: poi.tags?.join(", ") || "Travel destination",
-              })),
-            }),
-          }}
-        />
-      )}
-
-      <div className="container mx-auto p-4 lg:p-6 space-y-6">
-        {/* Enhanced Map Container with Map Info */}
-        <div className="bg-base-100 rounded-2xl overflow-hidden shadow-xl border border-base-300">
-          <div className="p-6 border-b border-base-300 bg-gradient-to-r from-primary/5 to-accent/5">
-            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-              {/* Left side - Map title and user info */}
-              <div className="flex-1">
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <h1 className="text-2xl lg:text-3xl font-bold text-primary leading-tight flex items-center gap-3 flex-1">
-                    <MapPin className="w-6 h-6 flex-shrink-0" />
-                    {mapName ? mapName.toUpperCase() : "Unnamed Map"}
-                  </h1>
-
-                  {/* Share Button - Positioned with title on mobile */}
-                  <div
-                    className="relative flex-shrink-0"
-                    ref={shareDropdownRef}
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-6">
+        {/* Title block */}
+        <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+          <div className="min-w-0">
+            <Link href="/maps" className="eyebrow mb-3 hover:underline">
+              <MapPin size={14} /> Travel map
+            </Link>
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight leading-tight break-words">
+              {mapName || "Untitled map"}
+            </h1>
+            {mapData?.description && (
+              <p className="mt-2 text-base-content/70 max-w-2xl">{mapData.description}</p>
+            )}
+            {mapUser && (
+              <div className="mt-4 flex items-center gap-3">
+                <ProfilePictureUpload
+                  userId={mapUser?._id}
+                  size="sm"
+                  showUserInfo={false}
+                  compact={true}
+                  className="flex-shrink-0"
+                />
+                <div className="text-sm leading-tight">
+                  <Link
+                    href={`/profile/${mapUser.username}`}
+                    className="font-semibold hover:text-primary transition-colors"
                   >
-                    <button
-                      onClick={() =>
-                        setIsShareDropdownOpen(!isShareDropdownOpen)
-                      }
-                      className="flex items-center gap-2 px-3 py-2 bg-primary text-neutral font-semibold rounded-lg hover:bg-primary/80 transition-colors text-sm cursor-pointer"
-                    >
-                      <Share2 className="w-4 h-4" />
-                      <span className="hidden sm:inline">Share</span>
-                    </button>
-
-                    {isShareDropdownOpen && (
-                      <div className="absolute right-0 top-full mt-2 bg-base-100 rounded-lg shadow-lg border border-base-300 p-4 min-w-[300px] z-50">
-                        <div className="space-y-4">
-                          <div>
-                            <h3 className="text-sm font-semibold text-neutral-content mb-2">
-                              Share this map
-                            </h3>
-                            <SharedButtons id={id} name={mapName} />
-                          </div>
-
-                          <div className="border-t border-base-300 pt-4">
-                            <h3 className="text-sm font-semibold text-neutral-content mb-2">
-                              Share on Instagram
-                            </h3>
-                            <InstagramShare mapName={mapName} pois={pois} />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                    {mapUser.username}
+                  </Link>
+                  {mapData?.createdAt && (
+                    <p className="text-base-content/60 flex items-center gap-1 mt-0.5">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {formatDate(mapData.createdAt)}
+                    </p>
+                  )}
                 </div>
-                {mapUser && (
-                  <div className="flex flex-row  sm:items-center gap-3 ml-8">
-                    <ProfilePictureUpload
-                      userId={mapUser?._id}
-                      size="sm"
-                      showUserInfo={false}
-                      compact={true}
-                      className="flex-shrink-0"
-                    />
-                    <div className="flex flex-col gap-1">
-                      <div>
-                        <Link
-                          href={`/profile/${mapUser.username}`}
-                          className="badge badge-primary badge-md hover:badge-accent"
-                        >
-                          {/* <User className="w-4 h-4" /> */}
-                          {mapUser.username}
-                        </Link>
-                      </div>
-                      {mapData?.createdAt && (
-                        <span className="text-xs text-neutral-content flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          Created {formatDate(mapData.createdAt)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
               </div>
-            </div>
+            )}
           </div>
-          <div className="h-96 " data-map-container="true">
-            <Maps
-              key="individualMap-map"
-              mapKey="individualMap-map"
-              coordArray={coordArray}
-              navigateToCoordinates={navigateToCoordinates}
-              onNavigateToPoi={(poiId) => {
-                // Find the index of the poi across full, unsorted list as shown in UI's sorted/paginated view
-                const indexInSorted = sortedPois.findIndex(
-                  (p) => p._id === poiId
-                );
-                if (indexInSorted === -1) {
-                  // If not found in current dataset, just try to scroll by id after a tick
-                  setTimeout(() => {
-                    const el = document.getElementById(`poi-${poiId}`);
-                    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-                  }, 50);
-                  return;
-                }
 
-                const targetPage = Math.floor(indexInSorted / itemsPerPage) + 1;
-                if (currentPage !== targetPage) {
-                  setCurrentPage(targetPage);
-                  // Wait for pagination to render, then scroll
-                  setTimeout(() => {
-                    const el = document.getElementById(`poi-${poiId}`);
-                    if (el) {
-                      el.scrollIntoView({
-                        behavior: "smooth",
-                        block: "center",
-                      });
-                    } else {
-                      // Fallback second attempt after a slightly longer delay
-                      setTimeout(() => {
-                        document
-                          .getElementById(`poi-${poiId}`)
-                          ?.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center",
-                          });
-                      }, 200);
-                    }
-                  }, 150);
-                } else {
-                  // Already on the right page; just scroll
-                  const el = document.getElementById(`poi-${poiId}`);
-                  el?.scrollIntoView({ behavior: "smooth", block: "center" });
-                }
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Combined Social Bar - Stats, Actions */}
-        <div className="bg-gradient-to-br from-base-100 to-base-200 rounded-2xl p-6 shadow-xl border border-base-300">
-          <div className="flex items-center justify-between ">
-            {/* Left side - Statistics */}
-            <div className="flex flex-wrap items-center gap-2 md:gap-6">
-              {/* Likes Stat */}
-              <div className="flex items-center gap-2 group hover:scale-105 transition-transform duration-200">
-                <Heart className="w-4 h-4 md:w-5 md:h-5 text-red-500 group-hover:scale-110 transition-transform" />
-                <span className="text-sm md:text-lg font-bold text-primary">
-                  {likeCount}
-                </span>
-                {/* <span className="text-sm text-gray-600 font-medium">Likes</span> */}
-              </div>
-
-              {/* Views Stat */}
-              {mapData?.views && (
-                <div className="flex items-center gap-2 group hover:scale-105 transition-transform duration-200">
-                  <Eye className="w-4 h-4 md:w-5 md:h-5 text-primary group-hover:scale-110 transition-transform" />
-                  <span className="text-sm md:text-lg font-bold text-primary">
-                    {mapData.views}
-                  </span>
-                  {/* <span className="text-sm text-gray-600 font-medium">
-                    Views
-                  </span> */}
-                </div>
-              )}
-
-              {/* Locations Stat */}
-              <div className="flex items-center gap-2 group hover:scale-105 transition-transform duration-200">
-                <Pin className="w-4 h-4 md:w-5 md:h-5 text-accent group-hover:scale-110 transition-transform" />
-                <span className="text-sm md:text-lg font-bold text-primary">
-                  {pois.length}
-                </span>
-                {/* <span className="text-sm text-gray-600 font-medium">
-                  Locations
-                </span> */}
-              </div>
-
-              {/* Comments Stat */}
-              <div className="flex items-center gap-2 group hover:scale-105 transition-transform duration-200">
-                <MessageCircle className="w-4 h-4 md:w-5 md:h-5 text-info group-hover:scale-110 transition-transform" />
-                <span className="text-sm md:text-lg font-bold text-primary">
-                  {comments.length}
-                </span>
-                {/* <span className="text-sm text-gray-600 font-medium">
-                  Comments
-                </span> */}
-              </div>
-            </div>
-
-            {/* Center - Social Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Bookmark Button */}
-              {isAuthenticated &&
-                currentUser &&
-                mapUser?._id !== currentUser?._id && 
-                (
-                  <button
-                    onClick={handleBookmark}
-                    disabled={bookmarkMutation.isPending || !isAuthenticated}
-                    className={`tooltip tooltip-top btn btn-xs md:btn-sm btn-soft btn-accent rounded-full gap-2 ${
-                      !isAuthenticated
-                        ? "btn-disabled opacity-50"
-                        : isBookmarked
-                        ? "btn-accent shadow-md"
-                        : "btn-outline btn-accent hover:btn-accent hover:shadow-md"
-                    } transition-all duration-200`}
-                    data-tip={
-                      !isAuthenticated
-                        ? "Please log in to bookmark maps"
-                        : isBookmarked
-                        ? "Remove from bookmarks"
-                        : "Add to Travel Journal"
-                    }
-                    aria-label={
-                      isBookmarked
-                        ? "Remove from bookmarks"
-                        : "Add to Travel Journal"
-                    }
-                    type="button"
-                  >
-                    <Bookmark
-                      className={`w-4 h-4 ${
-                        isBookmarked ? "fill-current" : ""
-                      }`}
-                    />
-                    {/* <span className="font-medium">
-                    {isBookmarked ? "Bookmarked" : "Bookmark"}
-                  </span> */}
-                    {bookmarkMutation.isPending && (
-                      <div className="loading loading-spinner loading-xs"></div>
-                    )}
-                  </button>
-                )}
-              {/* Photo Gallery Button */}
-              {/* Pass all POI photos to the gallery button so users can view map-wide photos */}
-              <PhotoGalleryButton
-                id={id}
-                photos={pois.flatMap((p) =>
-                  (p.photos || []).map((ph) => ({ ...ph, poiId: p._id }))
-                )}
-                mapName={mapName}
-              />
-              {/* Like Button */}
-              <button
-                onClick={handleLike}
-                disabled={likeMutation.isPending || !isAuthenticated}
-                className={`btn btn-xs md:btn-sm btn-soft btn-error rounded-full gap-2 tooltip tooltip-top ${
-                  !isAuthenticated
-                    ? "btn-disabled opacity-50"
-                    : isLiked
-                    ? "btn-error shadow-md"
-                    : "btn-outline btn-error hover:btn-error hover:shadow-md"
-                } transition-all duration-200`}
-                data-tip={
-                  !isAuthenticated
-                    ? "Please log in to like maps"
-                    : "Like this Map"
-                }
-              >
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={handleLike}
+              disabled={likeMutation.isPending || !isAuthenticated}
+              aria-pressed={!!isLiked}
+              title={!isAuthenticated ? "Log in to like maps" : isLiked ? "Unlike" : "Like this map"}
+              className={`btn btn-sm rounded-full gap-1.5 ${isLiked ? "btn-accent" : "btn-ghost border border-base-300"}`}
+            >
+              {likeMutation.isPending ? (
+                <span className="loading loading-spinner loading-xs" />
+              ) : (
                 <Heart className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
-                {/* <span className="font-medium">
-                  {isLiked ? "Liked" : "Like"}
-                </span> */}
-                {likeMutation.isPending && (
-                  <div className="loading loading-spinner loading-xs"></div>
-                )}
-              </button>
+              )}
+              {likeCount}
+            </button>
 
-              {/* Comments Button */}
+            {isAuthenticated && currentUser && mapUser?._id !== currentUser?._id && (
               <button
-                onClick={() => setIsCommentsOpen(true)}
-                className="tooltip tooltip-left btn btn-xs md:btn-sm btn-soft btn-primary rounded-full gap-2 hover:shadow-md transition-all duration-200"
-                data-tip="View and Add Comments"
-                aria-label="View and Add Comments"
-                type="button"
+                onClick={handleBookmark}
+                disabled={bookmarkMutation.isPending}
+                aria-pressed={!!isBookmarked}
+                title={isBookmarked ? "Remove from Travel Journal" : "Save to Travel Journal"}
+                className={`btn btn-sm rounded-full gap-1.5 ${isBookmarked ? "btn-primary" : "btn-ghost border border-base-300"}`}
               >
-                <MessageCircle className="w-4 h-4" />
-                {/* <span className="font-medium">Comments</span> */}
+                {bookmarkMutation.isPending ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <Bookmark className={`w-4 h-4 ${isBookmarked ? "fill-current" : ""}`} />
+                )}
+                {isBookmarked ? "Saved" : "Save"}
               </button>
-            </div>
+            )}
 
-            {/* Right side - Owner Actions and Share */}
+            <button
+              onClick={() => setIsCommentsOpen(true)}
+              className="btn btn-sm rounded-full gap-1.5 btn-ghost border border-base-300"
+              type="button"
+            >
+              <MessageCircle className="w-4 h-4" />
+              {comments.length}
+            </button>
+
+            <PhotoGalleryButton
+              id={id}
+              photos={pois.flatMap((p) =>
+                (p.photos || []).map((ph) => ({ ...ph, poiId: p._id }))
+              )}
+              mapName={mapName}
+            />
+
+            <button
+              onClick={() => setIsShareDropdownOpen(true)}
+              className="btn btn-sm rounded-full gap-1.5 btn-primary"
+            >
+              <Share2 className="w-4 h-4" />
+              Share
+            </button>
           </div>
+        </header>
+
+        {/* Quick stats */}
+        <div data-map-top className="scroll-mt-20 flex flex-wrap gap-x-6 gap-y-2 text-sm text-base-content/70">
+          <span className="flex items-center gap-1.5">
+            <Pin className="w-4 h-4 text-primary" />
+            <strong className="text-base-content">{pois.length}</strong> places
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Eye className="w-4 h-4 text-primary" />
+            <strong className="text-base-content">{mapData?.views || 0}</strong> views
+          </span>
         </div>
+
+        {/* Map */}
+        <div className="rounded-2xl overflow-hidden border border-base-300 shadow-sm">
+          <MapExplorer
+            pois={pois}
+            focusId={focusPoiId}
+            className="h-[60vh] min-h-80"
+            onSelect={(poi) => {
+              if (!poi?._id) return;
+              const indexInSorted = sortedPois.findIndex((p) => p._id === poi._id);
+              const targetPage = indexInSorted >= 0 ? Math.floor(indexInSorted / itemsPerPage) + 1 : currentPage;
+              if (targetPage !== currentPage) {
+                skipScrollRef.current = true;
+                setCurrentPage(targetPage);
+              }
+            }}
+          />
+        </div>
+
         {/* Enhanced POI Section */}
         <div
           id="poi-section"
-          className="bg-base-100 rounded-2xl shadow-xl border border-base-300"
+          className="pt-4 scroll-mt-20"
         >
-          <div className="p-6 border-b border-base-300 bg-gradient-to-r from-accent/5 to-primary/5 rounded-t-2xl">
+          <div className="pb-5 mb-6 border-b border-base-300">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div className="flex-1">
-                <h2 className="text-2xl font-bold text-primary mb-2 flex items-center gap-3">
-                  <Pin className="w-6 h-6" />
-                  Map Locations
+                <h2 className="text-2xl font-bold tracking-tight mb-1">
+                  Places on this map
                 </h2>
-                <div className="flex items-center gap-4 text-sm text-neutral-content">
+                <div className="flex items-center gap-4 text-sm text-base-content/70">
                   <span className="flex items-center gap-1">
                     <span className="w-2 h-2 bg-primary rounded-full"></span>
                     {pois.length} locations total
@@ -790,7 +595,7 @@ export default function IndividualMaps({ id }) {
                 currentUser._id === mapUser._id && (
                   <button
                     onClick={() => setShowAddPOIModal(true)}
-                    className="btn btn-primary gap-3 shadow-lg hover:shadow-xl transition-all duration-200 rounded-2xl"
+                    className="btn btn-primary btn-sm gap-2"
                   >
                     <Plus size={20} />
                     Add Location
@@ -799,13 +604,13 @@ export default function IndividualMaps({ id }) {
               <div className="flex items-center gap-2">
                 <div className="dropdown dropdown-end">
                   <button
-                    className="btn btn-primary btn-soft btn-md gap-2 hover:btn-primary transition-all duration-200 rounded-2xl"
+                    className="btn btn-sm btn-ghost border border-base-300 gap-2"
                     tabIndex={0}
                   >
                     <ArrowUpDown size={16} />
                     {getSortButtonText()}
                   </button>
-                  <ul className="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52 z-50">
+                  <ul className="dropdown-content menu p-2 mt-2 shadow-xl bg-base-100 border border-base-300 rounded-box w-52 z-50">
                     <li>
                       <button
                         onClick={() => handleSortChange("date_visited", "desc")}
@@ -872,14 +677,14 @@ export default function IndividualMaps({ id }) {
             </div>
           </div>
 
-          <div className="p-6 flex flex-col items-center justify-center">
+          <div>
             {pois.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-base-content/60">
                 <p>No locations added to this map yet.</p>
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 ">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                   {currentPois.map((poi) => (
                     <POICard
                       key={poi._id}
@@ -888,7 +693,6 @@ export default function IndividualMaps({ id }) {
                       showActions={true}
                       showLikeButton={true}
                       showFlagButton={true}
-                      compact={true}
                       onViewPhotos={handleOpenPhotoGallery}
                       mapLocation={true}
                       onNavigateToMap={handleNavigateToMap}
@@ -948,14 +752,14 @@ export default function IndividualMaps({ id }) {
 
                     {/* Page Info */}
                     <div className="text-center">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 bg-base-200 rounded-full text-sm text-neutral-content">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 bg-base-200 rounded-full text-sm text-base-content/70">
                         <span className="font-medium">
                           Showing {startIndex + 1}-
                           {Math.min(endIndex, pois.length)}
                         </span>
-                        <span className="text-neutral-600">of</span>
+                        <span className="text-base-content/70">of</span>
                         <span className="font-medium">{pois.length}</span>
-                        <span className="text-neutral-content">locations</span>
+                        <span className="text-base-content/70">locations</span>
                       </div>
                     </div>
                   </div>
@@ -984,7 +788,7 @@ export default function IndividualMaps({ id }) {
               className="drawer-overlay"
             ></label>
 
-            <div className="min-h-full w-80 bg-base-200 text-base-content p-4 overflow-y-auto">
+            <div className="min-h-full w-full max-w-sm bg-base-100 text-base-content p-4 overflow-y-auto border-l border-base-300">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold">Comments</h3>
                 <button
@@ -997,7 +801,7 @@ export default function IndividualMaps({ id }) {
 
               {/* Add Comment Section */}
               {isAuthenticated && (
-                <div className="mb-6 p-4 bg-base-100 rounded-lg">
+                <div className="mb-6 p-3 bg-base-200 rounded-xl">
                   <div className="flex gap-2">
                     <textarea
                       id="comment-input"
@@ -1032,7 +836,7 @@ export default function IndividualMaps({ id }) {
               {/* Comments List */}
               <div className="space-y-4">
                 {comments.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500">
+                  <div className="text-center py-8 text-base-content/60">
                     <MessageCircle className="w-12 h-12 mx-auto mb-2 opacity-50" />
                     <p>No comments yet</p>
                     {!isAuthenticated && (
@@ -1045,7 +849,7 @@ export default function IndividualMaps({ id }) {
                   comments.map((comment) => (
                     <div
                       key={comment._id}
-                      className="bg-base-100 p-4 rounded-lg shadow-sm"
+                      className="p-3 rounded-xl border border-base-300"
                     >
                       <div className="flex items-start gap-3">
                         <ProfilePictureUpload
@@ -1063,7 +867,7 @@ export default function IndividualMaps({ id }) {
                             >
                               {comment.user_id?.username || "Unknown User"}
                             </Link>
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-base-content/60">
                               {formatDate(comment.createdAt)}
                             </span>
                           </div>
@@ -1078,6 +882,15 @@ export default function IndividualMaps({ id }) {
           </div>
         </div>
       </div>
+
+      <ShareMapDialog
+        open={isShareDropdownOpen}
+        onClose={() => setIsShareDropdownOpen(false)}
+        mapId={id}
+        mapName={mapName}
+        pois={pois}
+        isPrivate={mapData?.isPrivate}
+      />
 
       {/* POI Photo Gallery */}
       <PoiModalButtons />

@@ -22,22 +22,22 @@ const SharingMapsPage = () => {
   return (
     <div className="min-h-screen bg-base-100">
       {/* Header */}
-      <div className="bg-primary text-primary-content py-8">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center gap-4 mb-4">
+      <div className="bg-base-200 bg-topo border-b border-base-300 py-10 md:py-14">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="flex flex-col items-start gap-3 mb-3">
             <Link
               href="/guide"
-              className="btn btn-ghost btn-sm text-primary-content"
+              className="btn btn-ghost btn-sm -ml-3 text-base-content/70"
             >
               <ArrowLeft size={16} />
               Back to Guide
             </Link>
             <div className="flex items-center gap-3">
-              <Share2 size={28} />
-              <h1 className="text-3xl font-bold">Sharing Maps</h1>
+              <Share2 size={28} className="text-primary shrink-0" />
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Sharing Maps</h1>
             </div>
           </div>
-          <p className="text-lg opacity-90">
+          <p className="text-lg text-base-content/70">
             Learn how to share your maps with friends and family.
           </p>
         </div>
@@ -63,7 +63,7 @@ const SharingMapsPage = () => {
                   <Users size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Connect with Friends</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Share your adventures with friends and family
                 </p>
               </div>
@@ -72,7 +72,7 @@ const SharingMapsPage = () => {
                   <Globe size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Inspire Others</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Help others discover amazing places to visit
                 </p>
               </div>
@@ -81,7 +81,7 @@ const SharingMapsPage = () => {
                   <MessageCircle size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Plan Together</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Collaborate on travel plans with others
                 </p>
               </div>
@@ -107,10 +107,10 @@ const SharingMapsPage = () => {
                     <Eye size={16} className="text-success" />
                     <h4 className="font-semibold text-success">Public</h4>
                   </div>
-                  <p className="text-sm text-neutral-600 mb-2">
+                  <p className="text-sm text-base-content/70 mb-2">
                     Anyone can view your map
                   </p>
-                  <ul className="text-xs space-y-1 text-neutral-600">
+                  <ul className="text-xs space-y-1 text-base-content/70">
                     <li>• Appears in public searches</li>
                     <li>• Can be shared by anyone</li>
                     <li>• Good for inspiration</li>
@@ -121,10 +121,10 @@ const SharingMapsPage = () => {
                     <Users size={16} className="text-warning" />
                     <h4 className="font-semibold text-warning">Shared</h4>
                   </div>
-                  <p className="text-sm text-neutral-600 mb-2">
+                  <p className="text-sm text-base-content/70 mb-2">
                     Only people with the link can view
                   </p>
-                  <ul className="text-xs space-y-1 text-neutral-600">
+                  <ul className="text-xs space-y-1 text-base-content/70">
                     <li>• Not searchable publicly</li>
                     <li>• Link can be shared</li>
                     <li>• Good for friends/family</li>
@@ -135,10 +135,10 @@ const SharingMapsPage = () => {
                     <EyeOff size={16} className="text-error" />
                     <h4 className="font-semibold text-error">Private</h4>
                   </div>
-                  <p className="text-sm text-neutral-600 mb-2">
+                  <p className="text-sm text-base-content/70 mb-2">
                     Only you can view your map
                   </p>
-                  <ul className="text-xs space-y-1 text-neutral-600">
+                  <ul className="text-xs space-y-1 text-base-content/70">
                     <li>• Completely private</li>
                     <li>• Cannot be shared</li>
                     <li>• Good for personal use</li>

@@ -16,22 +16,22 @@ const TermsOfService = () => {
   return (
     <div className="min-h-screen bg-base-100">
       {/* Header */}
-      <div className="bg-primary text-primary-content py-8">
+      <div className="bg-base-200 bg-topo border-b border-base-300 py-10 md:py-14">
         <div className="container mx-auto px-4">
           <div className="flex items-center gap-4 mb-6">
             <Link
               href="/"
-              className="btn btn-ghost btn-sm text-primary-content hover:bg-primary-focus"
+              className="btn btn-ghost btn-sm -ml-3 text-base-content/70"
             >
               <ArrowLeft size={20} />
               Back to Home
             </Link>
           </div>
           <div className="flex items-center gap-4">
-            <FileText size={48} className="text-primary-content" />
+            <FileText size={32} className="text-primary shrink-0" />
             <div>
-              <h1 className="text-4xl font-bold mb-2">Terms of Service</h1>
-              <p className="text-lg opacity-90">
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Terms of Service</h1>
+              <p className="text-lg text-base-content/70">
                 Last updated: {new Date().toLocaleDateString()}
               </p>
             </div>

@@ -57,13 +57,13 @@ export default function ForgotPasswordForm() {
   };
 
   return (
-    <div className="min-h-screen flex md:items-center justify-center bg-base-300 md:p-4">
-      <div className="max-w-md w-full bg-base-100 md:rounded-2xl shadow-xl md:border border-neutral p-8">
+    <div className="min-h-screen flex md:items-center justify-center bg-base-200 bg-topo md:p-4 md:py-16">
+      <div className="max-w-md w-full bg-base-100 md:rounded-3xl md:shadow-xl md:border border-base-300 p-8 md:p-10">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold mb-2">
             Forgot Password
           </h1>
-          <p className="text-neutral-400 text-sm">
+          <p className="text-base-content/50 text-sm">
             Enter your email address and we'll send you a link to reset your
             password
           </p>
@@ -80,7 +80,7 @@ export default function ForgotPasswordForm() {
             <input
               id="email"
               type="email"
-              className="w-full input"
+              className="w-full input input-lg text-base"
               placeholder="Enter your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -97,7 +97,7 @@ export default function ForgotPasswordForm() {
           >
             {forgotPasswordMutation.isPending ? (
               <div className="flex items-center justify-center gap-2">
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span className="loading loading-spinner loading-sm" />
                 Sending Email...
               </div>
             ) : (
@@ -107,7 +107,7 @@ export default function ForgotPasswordForm() {
         </form>
 
         <div className="mt-6 text-center">
-          <p className="text-sm text-neutral-400">
+          <p className="text-sm text-base-content/50">
             Remember your password?{" "}
             <a
               href="/login"
@@ -119,7 +119,7 @@ export default function ForgotPasswordForm() {
         </div>
 
         <div className="mt-4 text-center">
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-base-content/50">
             Don't have an account?{" "}
             <a
               href="/register"

@@ -300,12 +300,16 @@ export default function Settings() {
     );
   }
 
+  const secondaryContainer =
+    "border border-dashed border-primary-content/30 rounded-lg";
+
+
   return (
-    <div className="max-w-7xl mx-auto md:p-6 space-y-6 mb-16">
+    <div className="max-w-7xl mx-auto md:p-6 space-y-6 mb-16 shadow-lg border border-primary-content/20 rounded-xl">
       {/* Upgrade Subscription - Full Width */}
       {subAbility && (
-        <div className="card bg-gradient-to-br from-primary/10 to-secondary/10 shadow-lg border border-primary/20">
-          <div className="card-body">
+        <div className="card bg-gradient-to-br from-primary/10 to-secondary/10">
+          <div className={`card-body`}>
             <div className="flex items-center gap-2 mb-4">
               <Crown className="w-6 h-6 text-primary" />
               <h2 className="card-title text-xl text-primary">
@@ -321,7 +325,7 @@ export default function Settings() {
                   <div className="text-2xl font-bold text-success mb-1">
                     ✓ Premium Active
                   </div>
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-base-content/70">
                     {currentPeriodEnd && (
                       <>
                         Renews on{" "}
@@ -336,11 +340,11 @@ export default function Settings() {
                     <Check className="w-4 h-4 text-success" />
                     <span>No advertisements</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <div className="flex items-center gap-2 text-sm text-base-content/60">
                     <Check className="w-4 h-4 text-success" />
                     <span>Premium features coming soon</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <div className="flex items-center gap-2 text-sm text-base-content/60">
                     <Check className="w-4 h-4 text-success" />
                     <span>Priority support</span>
                   </div>
@@ -364,7 +368,7 @@ export default function Settings() {
                   <div className="text-3xl font-bold text-primary mb-1">
                     $1.99
                   </div>
-                  <div className="text-sm text-gray-600">per month</div>
+                  <div className="text-sm text-base-content/70">per month</div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
@@ -372,11 +376,11 @@ export default function Settings() {
                     <Check className="w-4 h-4 text-success" />
                     <span>No advertisements</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <div className="flex items-center gap-2 text-sm text-base-content/60">
                     <Check className="w-4 h-4 text-success" />
                     <span>Premium features coming soon</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <div className="flex items-center gap-2 text-sm text-base-content/60">
                     <Check className="w-4 h-4 text-success" />
                     <span>Priority support</span>
                   </div>
@@ -395,7 +399,7 @@ export default function Settings() {
                     )}
                     {isUpgrading ? "Processing..." : "Upgrade Now"}
                   </button>
-                  <p className="text-xs text-center text-gray-500">
+                  <p className="text-xs text-center text-base-content/60">
                     Cancel anytime. No commitment required.
                   </p>
                 </div>
@@ -410,8 +414,8 @@ export default function Settings() {
         {/* Left Column */}
         <div className="space-y-6">
           {/* Account Information */}
-          <div className="md:card bg-base-100 shadow-lg">
-            <div className="card-body">
+          <div className={`md:card bg-base-100 shadow-lg`}>
+            <div className={`card-body ${secondaryContainer}`}>
               <h2 className="card-title text-xl flex items-center gap-2">
                 <User className="w-5 h-5" />
                 Account Information
@@ -623,7 +627,7 @@ export default function Settings() {
 
           {/* Privacy Settings */}
           <div className="md:card bg-base-100 shadow-lg">
-            <div className="card-body">
+            <div className={`card-body ${secondaryContainer}`}>
               <h2 className="card-title text-xl">
                 <GlobeLock className="w-5 h-5" />
                 Privacy Settings
@@ -654,12 +658,12 @@ export default function Settings() {
 
           {/* Alert Settings */}
           <div className="md:card bg-base-100 shadow-lg">
-            <div className="card-body">
+            <div className={`card-body ${secondaryContainer}`}>
               <h2 className="card-title text-xl flex items-center gap-2">
                 <Bell className="w-5 h-5" />
                 Alert Settings
               </h2>
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-base-content/70 mb-4">
                 Choose which activities you want to be notified about
               </p>
 
@@ -667,12 +671,12 @@ export default function Settings() {
                 {/* Follow Alerts */}
                 <div className="flex items-center justify-between p-3 bg-base-200 rounded-lg border border-dashed border-info">
                   <div className="flex items-center gap-3">
-                    <UserPlus className="w-5 h-5 text-blue-600" />
+                    <UserPlus className="w-5 h-5 text-primary" />
                     <div>
-                      <label className="text-sm font-medium text-gray-600">
+                      <label className="text-sm font-medium text-base-content/70">
                         New Followers
                       </label>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-base-content/60">
                         Get notified when someone follows you
                       </p>
                     </div>
@@ -689,12 +693,12 @@ export default function Settings() {
                 {/* Comment Alerts */}
                 <div className="flex items-center justify-between p-3 bg-base-200 rounded-lg border border-dashed border-info">
                   <div className="flex items-center gap-3">
-                    <MessageCircle className="w-5 h-5 text-green-600" />
+                    <MessageCircle className="w-5 h-5 text-success" />
                     <div>
-                      <label className="text-sm font-medium text-gray-600">
+                      <label className="text-sm font-medium text-base-content/70">
                         Map Comments
                       </label>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-base-content/60">
                         Get notified when someone comments on your maps
                       </p>
                     </div>
@@ -711,12 +715,12 @@ export default function Settings() {
                 {/* Like Alerts */}
                 <div className="flex items-center justify-between p-3 bg-base-200 rounded-lg border border-dashed border-info">
                   <div className="flex items-center gap-3">
-                    <Heart className="w-5 h-5 text-red-600" />
+                    <Heart className="w-5 h-5 text-error" />
                     <div>
-                      <label className="text-sm font-medium text-gray-600">
+                      <label className="text-sm font-medium text-base-content/70">
                         Likes & Reactions
                       </label>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-base-content/60">
                         Get notified when someone likes your maps or POIs
                       </p>
                     </div>
@@ -735,10 +739,10 @@ export default function Settings() {
                   <div className="flex items-center gap-3">
                     <Mail className="w-5 h-5 text-purple-600" />
                     <div>
-                      <label className="text-sm font-medium text-gray-600">
+                      <label className="text-sm font-medium text-base-content/70">
                         Email Notifications (Master)
                       </label>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-base-content/60">
                         Enable/disable all email notifications
                       </p>
                     </div>
@@ -759,17 +763,17 @@ export default function Settings() {
                   className={`flex items-center justify-between p-3 rounded-lg border border-dashed border-info ${
                     alertSettings.emailNotifications
                       ? "bg-base-200"
-                      : "bg-gray-100"
+                      : "bg-base-200"
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <UserPlus className="w-5 h-5 text-blue-600" />
+                    <UserPlus className="w-5 h-5 text-primary" />
                     <div>
                       <label
                         className={`text-sm font-medium ${
                           alertSettings.emailNotifications
-                            ? "text-gray-600"
-                            : "text-gray-400"
+                            ? "text-base-content/70"
+                            : "text-base-content/50"
                         }`}
                       >
                         Email for New Followers
@@ -777,8 +781,8 @@ export default function Settings() {
                       <p
                         className={`text-sm ${
                           alertSettings.emailNotifications
-                            ? "text-gray-500"
-                            : "text-gray-400"
+                            ? "text-base-content/60"
+                            : "text-base-content/50"
                         }`}
                       >
                         Get email when someone follows you
@@ -807,17 +811,17 @@ export default function Settings() {
                   className={`flex items-center justify-between p-3 rounded-lg border border-dashed border-info ${
                     alertSettings.emailNotifications
                       ? "bg-base-200"
-                      : "bg-gray-100"
+                      : "bg-base-200"
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <MessageCircle className="w-5 h-5 text-green-600" />
+                    <MessageCircle className="w-5 h-5 text-success" />
                     <div>
                       <label
                         className={`text-sm font-medium ${
                           alertSettings.emailNotifications
-                            ? "text-gray-600"
-                            : "text-gray-400"
+                            ? "text-base-content/70"
+                            : "text-base-content/50"
                         }`}
                       >
                         Email for Map Comments
@@ -825,8 +829,8 @@ export default function Settings() {
                       <p
                         className={`text-sm ${
                           alertSettings.emailNotifications
-                            ? "text-gray-500"
-                            : "text-gray-400"
+                            ? "text-base-content/60"
+                            : "text-base-content/50"
                         }`}
                       >
                         Get email when someone comments on your maps
@@ -854,9 +858,9 @@ export default function Settings() {
           </div>
           {/* Logout */}
           <div className="md:card bg-base-100 shadow-lg">
-            <div className="card-body">
+            <div className={`card-body ${secondaryContainer}`}>
               <h2 className="card-title text-xl text-error">Danger Zone</h2>
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-base-content/70 mb-4">
                 Logging out will end your current session and redirect you to
                 the home page.
               </p>
@@ -880,14 +884,14 @@ export default function Settings() {
         <div className="space-y-6">
           {/* Account Dates */}
           <div className="md:card bg-base-100 shadow-lg">
-            <div className="card-body">
+            <div className={`card-body ${secondaryContainer}`}>
               <h2 className="card-title text-xl">Account Information</h2>
 
               <div className="space-y-3">
                 <div className="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
                   <Calendar className="w-5 h-5 text-primary" />
                   <div>
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       Created
                     </label>
                     <p className="font-semibold">{formatDate(createdDate)}</p>
@@ -897,7 +901,7 @@ export default function Settings() {
                 <div className="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
                   <Clock className="w-5 h-5 text-primary" />
                   <div>
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       Last Updated
                     </label>
                     <p className="font-semibold">{formatDate(updatedDate)}</p>
@@ -909,7 +913,7 @@ export default function Settings() {
 
           {/* Account Stats */}
           <div className="md:card bg-base-100 shadow-lg">
-            <div className="card-body">
+            <div className={`card-body ${secondaryContainer}`}>
               <h2 className="card-title text-xl">Account Statistics</h2>
 
               <div className="grid grid-cols-2 gap-4">
@@ -917,23 +921,23 @@ export default function Settings() {
                   <div className="text-2xl font-bold text-primary">
                     {dashboardData?.maps?.length || 0}
                   </div>
-                  <div className="text-sm text-gray-600">Maps Created</div>
+                  <div className="text-sm text-base-content/70">Maps Created</div>
                 </div>
                 <div className="text-center p-4 bg-base-200 rounded-lg">
                   <div className="text-2xl font-bold text-primary">
                     {dashboardData?.maps?.reduce(
                       (total, map) => total + (map.views || 0),
-                      0
+                      0,
                     ) || 0}
                   </div>
-                  <div className="text-sm text-gray-600">Total Views</div>
+                  <div className="text-sm text-base-content/70">Total Views</div>
                 </div>
               </div>
             </div>
           </div>
           {/* Countries Visited */}
           <div className="md:card bg-base-100 shadow-lg">
-            <div className="card-body">
+            <div className={`card-body ${secondaryContainer}`}>
               <h2 className="card-title text-xl">Countries Visited</h2>
               <Country />
             </div>
@@ -941,7 +945,7 @@ export default function Settings() {
 
           {/* Social Media Links */}
           <div className="md:card bg-base-100 shadow-lg">
-            <div className="card-body">
+            <div className={`card-body ${secondaryContainer}`}>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="card-title text-xl">Social Media Links</h2>
                 {!isEditingSocial ? (
@@ -1003,7 +1007,7 @@ export default function Settings() {
                     as="div"
                   />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       Facebook
                     </label>
                     {isEditingSocial ? (
@@ -1037,7 +1041,7 @@ export default function Settings() {
                     as="div"
                   />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       Instagram
                     </label>
                     {isEditingSocial ? (
@@ -1071,7 +1075,7 @@ export default function Settings() {
                     as="div"
                   />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       TikTok
                     </label>
                     {isEditingSocial ? (
@@ -1105,7 +1109,7 @@ export default function Settings() {
                     as="div"
                   />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       YouTube
                     </label>
                     {isEditingSocial ? (
@@ -1139,7 +1143,7 @@ export default function Settings() {
                     as="div"
                   />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       Twitter/X
                     </label>
                     {isEditingSocial ? (
@@ -1173,7 +1177,7 @@ export default function Settings() {
                     as="div"
                   />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       LinkedIn
                     </label>
                     {isEditingSocial ? (
@@ -1199,9 +1203,9 @@ export default function Settings() {
 
                 {/* Website */}
                 <div className="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
-                  <Globe className="w-5 h-5 text-green-600" />
+                  <Globe className="w-5 h-5 text-success" />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       Website
                     </label>
                     {isEditingSocial ? (
@@ -1235,7 +1239,7 @@ export default function Settings() {
                     as="div"
                   />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       Twitch
                     </label>
                     {isEditingSocial ? (
@@ -1269,7 +1273,7 @@ export default function Settings() {
                     as="div"
                   />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       Discord
                     </label>
                     {isEditingSocial ? (
@@ -1303,7 +1307,7 @@ export default function Settings() {
                     as="div"
                   />
                   <div className="flex-1">
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-base-content/70">
                       Linktree
                     </label>
                     {isEditingSocial ? (

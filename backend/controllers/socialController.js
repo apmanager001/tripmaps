@@ -107,7 +107,7 @@ const getFollowers = async (req, res) => {
     const skip = (page - 1) * limit;
 
     const followers = await Friend.find({ followed_user_id: userId })
-      .populate("following_user_id", "username email bio")
+      .populate("following_user_id", "username bio")
       .skip(skip)
       .limit(limit)
       .sort({ createdAt: -1 });
@@ -143,7 +143,7 @@ const getFollowing = async (req, res) => {
     const skip = (page - 1) * limit;
 
     const following = await Friend.find({ following_user_id: userId })
-      .populate("followed_user_id", "username email bio")
+      .populate("followed_user_id", "username bio")
       .skip(skip)
       .limit(limit)
       .sort({ createdAt: -1 });
@@ -277,7 +277,7 @@ const getUserBookmarks = async (req, res) => {
         path: "map_id",
         populate: {
           path: "user_id",
-          select: "username email",
+          select: "username",
         },
       })
       .skip(skip)

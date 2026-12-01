@@ -34,7 +34,7 @@ export default function SubscriptionSuccess() {
               Welcome to Premium! 🎉
             </h1>
 
-            <p className="text-lg text-gray-600 mb-6">
+            <p className="text-lg text-base-content/70 mb-6">
               Your subscription has been activated successfully. You now have
               access to all premium features!
             </p>
@@ -48,7 +48,7 @@ export default function SubscriptionSuccess() {
                 </h2>
               </div>
 
-              <div className="space-y-2 text-sm text-gray-600">
+              <div className="space-y-2 text-sm text-base-content/70">
                 <p>✓ No advertisements</p>
                 <p>✓ Premium features coming soon</p>
                 <p>✓ Priority support</p>
@@ -59,8 +59,8 @@ export default function SubscriptionSuccess() {
             {/* Session ID (for debugging) */}
             {/* {sessionId && (
               <div className="bg-base-200 rounded-lg p-4 mb-6">
-                <p className="text-xs text-gray-500 mb-2">Session ID:</p>
-                <p className="text-xs font-mono text-gray-600 break-all">
+                <p className="text-xs text-base-content/60 mb-2">Session ID:</p>
+                <p className="text-xs font-mono text-base-content/70 break-all">
                    {sessionId} 
                 </p>
               </div>
@@ -82,7 +82,7 @@ export default function SubscriptionSuccess() {
             </div>
 
             {/* Additional Info */}
-            <div className="mt-8 text-sm text-gray-500">
+            <div className="mt-8 text-sm text-base-content/60">
               <p>
                 You&apos;ll receive a confirmation email shortly. Your
                 subscription will automatically renew each month.

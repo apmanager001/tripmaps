@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
+import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import Header from "../components/homepage/header";
 import Footer from "../components/homepage/footer";
+import POIGalleryProvider from "../components/POIGalleryProvider";
+import SiteChrome from "@/components/SiteChrome";
 import { QueryProvider } from "@/components/utility/tanstack/queryProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { themeInitScript } from "@/lib/themeScript";
+import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, ldJson } from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,82 +24,34 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "My Trip Maps - Transform Photos into Interactive Travel Maps",
-    template: "%s | My Trip Maps",
+    default: `${SITE_NAME} – Turn your trip photos into interactive travel maps`,
+    template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Create interactive travel maps from your photos. Upload images, extract GPS coordinates, and build shareable travel stories. Join our community of travelers and map your adventures.",
-  keywords: [
-    "travel maps",
-    "photo mapping",
-    "GPS coordinates",
-    "travel journal",
-    "interactive maps",
-    "travel community",
-    "photo metadata",
-    "travel storytelling",
-    "trip planning",
-    "travel memories",
-  ],
-  authors: [{ name: "My Trip Maps" }],
-  creator: "My Trip Maps",
-  publisher: "My Trip Maps",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com"
-  ),
-  alternates: {
-    canonical: "/",
-  },
+    "Upload your travel photos and My Trip Maps reads their GPS location and date to pin every moment on a map. Relive your trips, share them with one link, and discover places from other travelers.",
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  formatDetection: { email: false, address: false, telephone: false },
+  // No site-wide canonical: each page declares its own. (A root canonical of "/"
+  // would tell search engines every page is a duplicate of the homepage.)
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "/",
-    title: "My Trip Maps - Transform Photos into Interactive Travel Maps",
-    description:
-      "Create interactive travel maps from your photos. Upload images, extract GPS coordinates, and build shareable travel stories.",
-    siteName: "My Trip Maps",
-    images: [
-      {
-        url: "/tripmap.webp",
-        width: 1200,
-        height: 630,
-        alt: "My Trip Maps - Interactive Travel Mapping Platform",
-      },
-    ],
+    siteName: SITE_NAME,
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "My Trip Maps - Transform Photos into Interactive Travel Maps",
-    description:
-      "Create interactive travel maps from your photos. Upload images, extract GPS coordinates, and build shareable travel stories.",
-    images: ["/tripmap.webp"],
-    creator: "@mytripmaps",
-    site: "@mytripmaps",
+    images: [DEFAULT_OG_IMAGE],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  // verification: {
-  //   google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION,
-  // },
-  other: {
-    "theme-color": "#3B82F6",
-    "color-scheme": "light dark",
-  },
+  robots: { index: true, follow: true },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION } }
+    : {}),
+  other: { "color-scheme": "light dark" },
 };
 
 export default function RootLayout({
@@ -103,8 +60,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="tripmaps" suppressHydrationWarning>
       <head>
+        {/* Apply saved / system theme before first paint to avoid a flash */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141b26" />
         {/* Google tag (gtag.js) */}
         <Script async src="https://www.googletagmanager.com/gtag/js?id=G-85N88R6TMT"></Script>
         <Script id="google-analytics">
@@ -114,59 +75,44 @@ export default function RootLayout({
 
           gtag('config', 'G-85N88R6TMT');`}
         </Script>
-        {/* Structured Data for Organization */}
+        {/* Site-wide structured data */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              name: "My Trip Maps",
-              url: process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com",
-              logo: `${
-                process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com"
-              }/tripmap.webp`,
-              description: "Transform photos into interactive travel maps",
-              // sameAs: [
-              //   "https://twitter.com/mytripmaps",
-              //   "https://facebook.com/mytripmaps",
-              //   "https://instagram.com/mytripmaps",
-              // ],
-              contactPoint: {
-                "@type": "ContactPoint",
-                contactType: "customer service",
-                email: "contact@mytripmaps.com",
-              },
-            }),
-          }}
-        />
-
-        {/* Structured Data for WebSite */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: "My Trip Maps",
-              url: process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com",
-              description: "Create interactive travel maps from your photos",
-              potentialAction: {
-                "@type": "SearchAction",
-                target: {
-                  "@type": "EntryPoint",
-                  urlTemplate: `${
-                    process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com"
-                  }/search?q={search_term_string}`,
+            __html: ldJson([
+              {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                "@id": `${SITE_URL}/#organization`,
+                name: SITE_NAME,
+                url: SITE_URL,
+                logo: `${SITE_URL}/tripmap.webp`,
+                description: "Turn travel photos into interactive maps you can share.",
+                contactPoint: {
+                  "@type": "ContactPoint",
+                  contactType: "customer service",
+                  email: "contact@mytripmaps.com",
                 },
-                "query-input": "required name=search_term_string",
               },
-            }),
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "@id": `${SITE_URL}/#website`,
+                name: SITE_NAME,
+                url: SITE_URL,
+                publisher: { "@id": `${SITE_URL}/#organization` },
+                potentialAction: {
+                  "@type": "SearchAction",
+                  target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/maps?q={search_term_string}` },
+                  "query-input": "required name=search_term_string",
+                },
+              },
+            ]),
           }}
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen w-full`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen w-full bg-base-100 text-base-content`}
       >
         <ErrorBoundary>
           <QueryProvider>
@@ -174,54 +120,37 @@ export default function RootLayout({
               position={"top-center"}
               toastOptions={{
                 duration: 4000,
+                className: "!bg-base-100 !text-base-content !border !border-base-300 !shadow-lg !rounded-xl",
                 style: {
-                  background: "#ffffff",
-                  color: "#1f2937",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "0.5rem",
-                  padding: "1rem 1.25rem",
+                  padding: "0.875rem 1.125rem",
                   fontSize: "0.875rem",
                   fontWeight: "500",
-                  boxShadow:
-                    "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
                   maxWidth: "24rem",
                 },
                 success: {
-                  style: {
-                    background: "#d1fae5",
-                    color: "#065f46",
-                    border: "1px solid #10b981",
-                  },
                   iconTheme: {
-                    primary: "#065f46",
-                    secondary: "#d1fae5",
+                    primary: "var(--color-success)",
+                    secondary: "var(--color-success-content)",
                   },
                 },
                 error: {
-                  style: {
-                    background: "#fee2e2",
-                    color: "#991b1b",
-                    border: "1px solid #ef4444",
-                  },
                   iconTheme: {
-                    primary: "#991b1b",
-                    secondary: "#fee2e2",
-                  },
-                },
-                loading: {
-                  style: {
-                    background: "#dbeafe",
-                    color: "#1e40af",
-                    border: "1px solid #3b82f6",
+                    primary: "var(--color-error)",
+                    secondary: "var(--color-error-content)",
                   },
                 },
               }}
             />
 
-            <Header />
-            <main className="flex-grow">{children}</main>
+            <SiteChrome>
+              <Header />
+            </SiteChrome>
+            <main className="flex-grow pb-20 md:pb-0">{children}</main>
             <div id="modal-root" />
-            <Footer />
+            <POIGalleryProvider />
+            <SiteChrome>
+              <Footer />
+            </SiteChrome>
           </QueryProvider>
         </ErrorBoundary>
       </body>

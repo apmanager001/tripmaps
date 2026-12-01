@@ -1,717 +1,631 @@
-// UploadStepOrganizePOIs.jsx
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
+  ArrowRight,
+  Wand2,
+  Sparkles,
+  Star,
+  X,
   Trash2,
   MapPin,
-  Locate,
-  LocateOff,
-  X,
-  Calendar,
+  MapPinOff,
+  Crosshair,
+  Plus,
+  ChevronDown,
+  CalendarDays,
   Info,
-  Star,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
-import Map from "./map";
 import AddTags from "../../dashboard/comp/comps/addTags";
-import ManualMap from "./manualMap";
-import ModalPortal from "@/components/modalPortal";
+import TripMap from "@/components/maps/TripMap";
+import { autoGroupPhotos, newId, suggestPlaceName } from "@/lib/grouping";
 
 const MAX_POIS = 25;
 const MAX_PHOTOS_PER_POI = 3;
 
-export default function UploadStepOrganizePOIs({
-  allPhotos,
-  poiArray,
-  setPoiArray,
-  onBack,
-  onNext,
-  setAllPhotos,
+const toDateInput = (iso) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const tz = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+};
+const fmtDay = (iso) =>
+  iso ? new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : null;
+
+const centroid = (list) => {
+  const g = list.filter((p) => p.lat != null && p.lng != null);
+  if (!g.length) return null;
+  return {
+    lat: g.reduce((s, p) => s + p.lat, 0) / g.length,
+    lng: g.reduce((s, p) => s + p.lng, 0) / g.length,
+  };
+};
+
+function PlaceCard({
+  place,
+  index,
+  photosById,
+  active,
+  picking,
+  onChange,
+  onRemove,
+  onReturnPhoto,
+  onAddSelected,
+  canAddSelected,
+  onPickLocation,
+  onFocus,
+  onSuggestName,
 }) {
-  // Each POI: { name, description, tags, photos: [File], coordinates: {lat, lng} }
-  const [selectedPhotos, setSelectedPhotos] = useState([]); // For new POI
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [mapCoords, setMapCoords] = useState({ lat: null, lng: null });
-  const [poiName, setPoiName] = useState("");
-  const [poiDescription, setPoiDescription] = useState("");
-  const [poiTags, setPoiTags] = useState([]);
-  const [poiDate, setPoiDate] = useState("");
+  const [open, setOpen] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
+  const photos = place.photoIds.map((id) => photosById[id]).filter(Boolean);
+  const missingName = !place.name?.trim();
+  const missingCoords = !place.coordinates;
 
-  // When selectedPhotos changes, default the date to the first selected photo's dateVisited
-  // Check up to the first 3 selected photos (indices 0,1,2) and use the first valid dateVisited
-  useEffect(() => {
-    if (!selectedPhotos || selectedPhotos.length === 0) {
-      setPoiDate("");
-      return;
-    }
-
-    let found = false;
-    const limit = Math.min(3, selectedPhotos.length);
-    for (let i = 0; i < limit; i++) {
-      const dv = selectedPhotos[i]?.dateVisited;
-      if (dv) {
-        try {
-          // format as YYYY-MM-DD for input[type=date]
-          const iso = new Date(dv).toISOString().split("T")[0];
-          setPoiDate(iso);
-          found = true;
-          break;
-        } catch (e) {
-          // if parsing fails continue to next
-        }
-      }
-    }
-
-    if (!found) {
-      setPoiDate("");
-    }
-  }, [selectedPhotos]);
-
-  // Default primary photo to first selected photo when selection changes
-  useEffect(() => {
-    if (selectedPhotos && selectedPhotos.length > 0) {
-      // If no primary selected, default to first (index 0)
-      setSelectedPrimaryIdx((prev) => (prev == null ? 0 : prev));
-    } else {
-      setSelectedPrimaryIdx(null);
-    }
-  }, [selectedPhotos]);
-
-  const [selectedCoordIdx, setSelectedCoordIdx] = useState(null); // index of photo to use for coordinates
-  const [selectedPrimaryIdx, setSelectedPrimaryIdx] = useState(null); // index of primary photo
-  const [showMapModal, setShowMapModal] = useState(false);
-  const [manualCoords, setManualCoords] = useState({ lat: null, lng: null }); // {lat, lng}
-  const [poiCoords, setPoiCoords] = useState(null); // {lat, lng}
-
-  // // Helper: extract coordinates from File (simulate EXIF for demo)
-  // const getPhotoCoords = (file) => {
-  //   // In real app, extract EXIF GPS here. For demo, use file.mockCoords if present.
-  //   return file.mockCoords || null;
-  // };
-  const handleAddPOI = () => {
-    if (poiArray.length >= MAX_POIS) {
-      toast.error(`You can only have up to ${MAX_POIS} POIs per map.`);
-      return;
-    }
-    if (selectedPhotos.length === 0) {
-      toast.error("Select at least one photo for this POI.");
-      return;
-    }
-    if (selectedPhotos.length > MAX_PHOTOS_PER_POI) {
-      toast.error(`A POI can have up to ${MAX_PHOTOS_PER_POI} photos.`);
-      return;
-    }
-    if (selectedPrimaryIdx == null && selectedPhotos.length > 0 || selectedPrimaryIdx < 0 || selectedPrimaryIdx >= selectedPhotos.length) {
-      toast.error("Please select a primary photo for this POI.");
-      return;
-    }
-      if (!poiName.trim()) {
-        toast.error("Location Name is required.");
-        return;
-      }
-    // Coordinates: from selected photo or manual
-    let coordinates = poiCoords;
-
-    if (!coordinates) {
-      toast.error("Please select coordinates for this POI.");
-      return;
-    }
-    setPoiArray((prev) => [
-      ...prev,
-      {
-        name: poiName.trim(),
-        description: poiDescription,
-        dateVisited: poiDate
-          ? new Date(poiDate).toISOString()
-          : new Date().toISOString(),
-        tags: poiTags,
-        photos: selectedPhotos,
-        primaryPhoto: selectedPrimaryIdx != null ? selectedPhotos[selectedPrimaryIdx] : null,
-        primaryPhoto:
-          selectedPrimaryIdx != null
-            ? selectedPhotos[selectedPrimaryIdx]
-            : null,
-        coordinates,
-      },
-    ]);
-    setSelectedPhotos([]);
-    setPoiName("");
-    setPoiDescription("");
-    setPoiTags([]);
-    setSelectedCoordIdx(null);
-    setSelectedPrimaryIdx(null);
-    setManualCoords({ lat: null, lng: null });
-    setPoiDate("");
-  };
-
-  const handlePhotoSelect = (file) => {
-    setSelectedPhotos((prev) =>
-      prev.includes(file)
-        ? prev.filter((f) => f !== file)
-        : prev.length < MAX_PHOTOS_PER_POI
-        ? [...prev, file]
-        : prev
-    );
-    // If removing a photo that was selected for coordinates, reset coord selection
-    if (
-      selectedCoordIdx !== null &&
-      selectedPhotos[selectedCoordIdx] === file
-    ) {
-      setSelectedCoordIdx(null);
-    }
-  };
-
-  const handleRemovePOI = (idx) => {
-    setPoiArray((prev) => prev.filter((_, i) => i !== idx));
-  };
-
-  // Photos not yet assigned to a POI
-  const assignedPhotos = poiArray.flatMap((poi) => poi.photos);
-  const unassignedPhotos = allPhotos.filter((f) => !assignedPhotos.includes(f));
-
-  const handleRemovePhoto = (file) => {
-    setAllPhotos((prev) => prev.filter((f) => f !== file));
-    setSelectedPhotos((prev) => prev.filter((f) => f !== file));
-    // If removing a photo that was selected for coordinates, reset coord selection
-    if (
-      selectedCoordIdx !== null &&
-      selectedPhotos[selectedCoordIdx] === file
-    ) {
-      setSelectedCoordIdx(null);
-    }
-    // If removing a photo that was primary, reset primary selection
-    if (
-      selectedPrimaryIdx !== null &&
-      selectedPhotos[selectedPrimaryIdx] === file
-    ) {
-      setSelectedPrimaryIdx(null);
-    }
-  };
-
-  // For demo: set manual coordinates
-  const handleSetManualCoords = (lat, lng) => {
-    setManualCoords({ lat: lat, lng: lng });
-    setPoiCoords({ lat: lat, lng: lng });
-    setSelectedCoordIdx("manual");
-  };
-
-  const handleMapExpandChange = (isExpanded) => {
-    setIsExpanded(isExpanded);
-  };
   return (
-    <div className="w-full md:max-w-xl md:mx-auto px-4 md:px-2 m-0">
-      <h3 className="font-semibold mb-2">
-        Unassigned Photos ({unassignedPhotos.length})
-      </h3>
-      <div className="grid grid-cols-3 md:grid-cols-5 gap-2 mb-4">
-        {unassignedPhotos.map((file, idx) => (
-          <div
-            key={idx}
-            className={`relative border rounded-lg cursor-pointer ${
-              selectedPhotos.includes(file)
-                ? "border-primary"
-                : "border-base-300"
-            }`}
-            onClick={() => handlePhotoSelect(file)}
-          >
-            <img
-              src={file.previewUrl}
-              alt=""
-              className="w-full h-20 object-cover rounded-lg"
+    <div
+      id={`place-${place.id}`}
+      onClick={() => onFocus(place.id)}
+      className={`surface p-4 transition-colors scroll-mt-24 ${
+        active ? "!border-primary ring-1 ring-primary/30" : ""
+      }`}
+    >
+      <div className="flex items-start gap-3">
+        <span className="w-7 h-7 shrink-0 rounded-full bg-primary text-primary-content text-xs font-bold flex items-center justify-center mt-1.5">
+          {index + 1}
+        </span>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <input
+              value={place.name}
+              onChange={(e) => onChange({ name: e.target.value.slice(0, 100) })}
+              placeholder="Name this place"
+              aria-label={`Name for place ${index + 1}`}
+              className={`input input-sm flex-1 font-medium ${missingName ? "input-warning" : ""}`}
             />
-            {selectedPhotos.includes(file) && (
-              <span className="absolute top-1 left-1 bg-primary text-white text-xs px-1 rounded">
-                Selected
+            {place.coordinates && (
+              <button
+                type="button"
+                className="btn btn-sm btn-ghost btn-square"
+                title="Suggest a name from the location"
+                aria-label="Suggest a name"
+                disabled={suggesting}
+                onClick={async (e) => {
+                  e.stopPropagation();
+                  setSuggesting(true);
+                  await onSuggestName(place);
+                  setSuggesting(false);
+                }}
+              >
+                {suggesting ? <span className="loading loading-spinner loading-xs" /> : <Wand2 size={15} />}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemove();
+              }}
+              className="btn btn-sm btn-ghost btn-square text-base-content/50 hover:text-error"
+              aria-label="Remove place"
+              title="Remove place (photos go back to the tray)"
+            >
+              <Trash2 size={15} />
+            </button>
+          </div>
+
+          <div className="mt-3 flex gap-2">
+            {photos.map((ph) => {
+              const isCover = place.primaryId === ph.id;
+              return (
+                <div key={ph.id} className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-base-200 group">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={ph.previewUrl} alt="" className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onChange({ primaryId: ph.id });
+                    }}
+                    className={`absolute top-1 left-1 btn btn-xs btn-circle border-0 ${
+                      isCover ? "bg-accent text-accent-content" : "bg-black/50 text-white hover:bg-black/70"
+                    }`}
+                    title={isCover ? "Cover photo" : "Use as cover photo"}
+                    aria-label={isCover ? "Cover photo" : "Use as cover photo"}
+                    aria-pressed={isCover}
+                  >
+                    <Star size={11} fill={isCover ? "currentColor" : "none"} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onReturnPhoto(ph.id);
+                    }}
+                    className="absolute top-1 right-1 btn btn-xs btn-circle border-0 bg-black/50 text-white hover:bg-error"
+                    title="Move back to tray"
+                    aria-label="Remove photo from this place"
+                  >
+                    <X size={11} />
+                  </button>
+                  {ph.lat == null && (
+                    <span className="absolute bottom-1 left-1 text-white/90" title="No location in this photo">
+                      <MapPinOff size={12} />
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+            {photos.length < MAX_PHOTOS_PER_POI && (
+              <button
+                type="button"
+                disabled={!canAddSelected}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAddSelected();
+                }}
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border-2 border-dashed border-base-300 text-base-content/50 flex flex-col items-center justify-center gap-1 text-[11px] enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-50"
+                title={canAddSelected ? "Add selected tray photos here" : "Select photos in the tray first"}
+              >
+                <Plus size={16} />
+                Add
+              </button>
+            )}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <label className="input input-sm w-auto">
+              <CalendarDays size={14} className="opacity-60" />
+              <input
+                type="date"
+                value={toDateInput(place.dateVisited)}
+                onChange={(e) =>
+                  onChange({ dateVisited: e.target.value ? new Date(`${e.target.value}T12:00:00`).toISOString() : null })
+                }
+                aria-label="Date visited"
+              />
+            </label>
+            {place.coordinates ? (
+              <span className="text-xs text-base-content/60 flex items-center gap-1">
+                <MapPin size={13} className="text-success" />
+                {place.coordinates.lat.toFixed(4)}, {place.coordinates.lng.toFixed(4)}
+              </span>
+            ) : (
+              <span className="text-xs text-warning flex items-center gap-1">
+                <MapPinOff size={13} /> No location yet
               </span>
             )}
             <button
               type="button"
-              className="absolute top-1 right-1 bg-base-100/80 rounded-full p-1 text-error hover:bg-error hover:text-white transition-opacity opacity-80 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
-                handleRemovePhoto(file);
+                onPickLocation();
               }}
-              aria-label="Remove photo"
+              className={`btn btn-xs gap-1 ${picking ? "btn-primary" : missingCoords ? "btn-warning btn-soft" : "btn-ghost"}`}
             >
-              <Trash2 size={16} />
+              <Crosshair size={12} />
+              {picking ? "Click the map…" : missingCoords ? "Place on map" : "Move pin"}
             </button>
-            <button
-              type="button"
-              className={`absolute bottom-1 right-1 bg-base-100/80 rounded-full p-1 transition-opacity opacity-80 tooltip tooltip-top z-30`}
-              aria-label="Location on photo"
-              data-tip={file.lat && file.lng ? "Has GPS info" : "No GPS info"}
-              disabled={!(file.lat && file.lng)}
-            >
-              {file.lat && file.lng ? (
-                <Locate size={16} className="text-info" />
-              ) : (
-                <LocateOff size={16} className="text-neutral-500" />
-              )}
-            </button>
-            <div className="absolute bottom-1 left-1 bg-black/70 text-white text-xs px-1 rounded flex items-center gap-1">
-              {/* <Calendar size={10} /> */}
-              {new Date(file.dateVisited).toLocaleDateString()}
-            </div>
           </div>
-        ))}
-      </div>
 
-      {/* POI Info Form: Only show if at least one photo selected */}
-      {selectedPhotos.length > 0 && (
-        <div className="border border-neutral rounded-lg p-4 mb-4 bg-base-300">
-          <h4 className="font-semibold mb-2">Set Point of Interest</h4>
-          <div className="mb-2 w-full">
-            <div className="indicator">
-              <span
-                className="indicator-item indicator-top indicator-end pl-5 tooltip tooltip-top"
-                data-tip="Star will mark the primary photo, Choose the photo to set coordinates, or set manually"
-              >
-                <Info className="w-4 h-4 text-base-content/60" />
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen((o) => !o);
+            }}
+            className="mt-3 text-xs font-medium text-base-content/60 hover:text-base-content flex items-center gap-1"
+            aria-expanded={open}
+          >
+            <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+            Notes & tags
+            {(place.description || place.tags?.length) && !open ? (
+              <span className="text-base-content/40">
+                · {[place.description && "note", place.tags?.length && `${place.tags.length} tags`].filter(Boolean).join(", ")}
               </span>
-              <span className="text-sm font-medium text-base-content/70">
-                Photos & Coordinates
-              </span>
-            </div>
-
-            <div className="flex flex-col">
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                {selectedPhotos.map((file, idx) => (
-                  <div
-                    key={idx}
-                    className="relative flex flex-col items-center bg-base-100 rounded-xl shadow-md border border-base-300 hover:shadow-lg transition-all duration-200  group"
-                  >
-                    <div className="relative w-full aspect-square overflow-hidden rounded-t-lg">
-                      <img
-                        src={file.previewUrl}
-                        alt="POI photo"
-                        className="w-full h-full object-cover rounded-t-lg group-hover:scale-105 transition-transform duration-200"
-                      />
-                      {/* Date overlay bottom right */}
-                      <div className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded flex items-center gap-1 pointer-events-none">
-                        <Calendar size={10} />
-                        {new Date(file.dateVisited).toLocaleDateString()}
-                      </div>
-                      {/* Map button top left */}
-                      <button
-                        type="button"
-                        className="absolute top-2 left-2 btn btn-xs btn-accent rounded-lg shadow"
-                        onClick={() => {
-                          document.getElementById("viewMap").showModal();
-                          setMapCoords({ lat: file.lat, lng: file.lng });
-                        }}
-                        aria-label="View on map"
-                      >
-                        Map
-                      </button>
-                      <button
-                        type="button"
-                        title={
-                          selectedPrimaryIdx === idx
-                            ? "Primary photo"
-                            : "Set as primary"
-                        }
-                        className={`btn btn-circle  btn-sm absolute top-2 right-2 `}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedPrimaryIdx((prev) =>
-                            prev === idx ? null : idx
-                          );
-                          // if marking this photo as primary and it has coords, also set coords if none set
-                          if (
-                            (selectedCoordIdx == null ||
-                              selectedCoordIdx === "manual") &&
-                            file.lat &&
-                            file.lng
-                          ) {
-                            setSelectedCoordIdx(idx);
-                            setPoiCoords({ lat: file.lat, lng: file.lng });
-                          }
-                        }}
-                      >
-                        {/* simple star using unicode to avoid extra icons dependency */}
-                        {/* Use Lucide Star; when selected, fill it via fill="currentColor" and apply a yellow text color */}
-                        <Star
-                          className={
-                            selectedPrimaryIdx === idx
-                              ? "text-yellow-400"
-                              : "text-neutral-400"
-                          }
-                          fill={
-                            selectedPrimaryIdx === idx ? "currentColor" : "none"
-                          }
-                        />
-                      </button>
-                    </div>
-                    <div className="flex items-center justify-between mt-2 w-full px-3">
-                      <div className="flex items-center gap-2">
-                        {file.lat && file.lng && (
-                          <label className="flex items-center gap-2">
-                            <input
-                              id={`poi-coords-${idx}`}
-                              type="radio"
-                              name="poi-coords"
-                              className="radio radio-primary"
-                              checked={selectedCoordIdx === idx}
-                              onChange={() => {
-                                setSelectedCoordIdx(idx);
-                                setManualCoords({ lat: null, lng: null });
-                                setPoiCoords({ lat: file.lat, lng: file.lng });
-                              }}
-                            />
-                            <span className="text-xs text-neutral-600">
-                              {file.lat.toFixed(3)}, {file.lng.toFixed(3)}
-                            </span>
-                          </label>
-                        )}
-                      </div>
-                      {/* <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          title={
-                            selectedPrimaryIdx === idx
-                              ? "Primary photo"
-                              : "Set as primary"
-                          }
-                          className={`btn btn-ghost btn-sm p-1 absolute top-2 right-2 ${
-                            selectedPrimaryIdx === idx
-                              ? "text-yellow-400"
-                              : "text-neutral-400"
-                          }`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedPrimaryIdx((prev) =>
-                              prev === idx ? null : idx
-                            );
-                            // if marking this photo as primary and it has coords, also set coords if none set
-                            if (
-                              (selectedCoordIdx == null ||
-                                selectedCoordIdx === "manual") &&
-                              file.lat &&
-                              file.lng
-                            ) {
-                              setSelectedCoordIdx(idx);
-                              setPoiCoords({ lat: file.lat, lng: file.lng });
-                            }
-                          }}
-                        >
-                          {selectedPrimaryIdx === idx ? "★" : "☆"}
-                        </button>
-                      </div> */}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <label
-                htmlFor="manual-coords-input"
-                className="flex items-center gap-2 cursor-pointer mt-2"
-              >
-                <input
-                  id="manual-coords-input"
-                  type="radio"
-                  name="poi-coords"
-                  checked={selectedCoordIdx === "manual"}
-                  onChange={() => {
-                    setSelectedCoordIdx("manual");
-                    setManualCoords(manualCoords);
-                    setPoiCoords(manualCoords);
-                  }}
-                />
-                <span className="text-xs flex items-center gap-1">
-                  <MapPin size={14} />
-                  {manualCoords.lat && manualCoords.lng ? (
-                    <span>
-                      Manual:{" "}
-                      <span
-                        className="badge badge-xs badge-primary text-xs"
-                        onClick={() => {
-                          // setPickMap(true);
-                          // setShowMapModal(true);
-                        }}
-                      >
-                        {manualCoords.lat?.toFixed(3)},{" "}
-                        {manualCoords.lng?.toFixed(3)}
-                      </span>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="link link-primary p-0"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        document.getElementById("manualMap").showModal();
-                        // setPickMap(false);
-                        // setShowMapModal(true);
-                      }}
-                    >
-                      Pick on map
-                    </button>
-                  )}
-                </span>
-              </label>
-            </div>
-          </div>
-          <div className="mb-2">
-            <label
-              htmlFor="location-name"
-              className="block text-sm font-medium mb-1 text-base-content/70"
-            >
-              Location Name <span className="text-error">*</span>
-            </label>
-            <input
-              id="location-name"
-              type="text"
-              className="input input-bordered w-full"
-              placeholder="Enter location name"
-              value={poiName}
-              onChange={(e) => setPoiName(e.target.value)}
-              required
-              autoComplete="off"
-            />
-          </div>
-          <div className="mb-2">
-            <label
-              htmlFor="location-description"
-              className="block text-sm font-medium mb-1 text-base-content/70"
-            >
-              Description (optional)
-            </label>
-            <textarea
-              id="location-description"
-              className="textarea textarea-bordered w-full"
-              placeholder="Description (optional)"
-              value={poiDescription}
-              onChange={(e) => setPoiDescription(e.target.value)}
-              rows={2}
-              autoComplete="off"
-            />
-          </div>
-          <div className="mb-2">
-            <label
-              htmlFor="poi-date"
-              className="block text-sm font-medium mb-1 text-base-content/70"
-            >
-              Date Visited
-            </label>
-            <input
-              id="poi-date"
-              type="date"
-              className="input input-bordered w-full"
-              placeholder="Date Visited"
-              value={poiDate}
-              onChange={(e) => setPoiDate(e.target.value)}
-            />
-          </div>
-          <div className="flex justify-between items-top  mb-2">
-            {/* <div className="mb-2 w-3/5">
-              <div className="block text-sm font-medium mb-1">
-                Coordinates <span className="text-error">*</span>
-              </div>
-              <div className="flex flex-wrap gap-3 mb-2">
-                {selectedPhotos
-                  .filter((f) => f.lat && f.lng)
-                  .map((file, idx) => {
-                    return (
-                      <div
-                        key={idx}
-                        className="relative border border-neutral rounded-lg p-2 flex flex-col items-center bg-base-100"
-                      >
-                        <img
-                          src={file.previewUrl}
-                          alt="POI photo"
-                          className="min- w-16 h-16 object-cover rounded mb-1"
-                        />
-
-                        <button
-                          type="button"
-                          className="btn btn-xs btn-accent rounded-lg mb-1"
-                          onClick={() => {
-                            // setPickMap(true);
-                            // setShowMapModal(true);
-                            document.getElementById("viewMap").showModal();
-                            setMapCoords({ lat: file.lat, lng: file.lng });
-                          }}
-                        >
-                          View Map
-                        </button>
-                        <div className="flex items-center gap-2 mt-4">
-                          <input
-                            id={`poi-coords-${idx}`}
-                            type="radio"
-                            name="poi-coords"
-                            className="cursor-pointer"
-                            checked={selectedCoordIdx === idx}
-                            onChange={() => {
-                              setSelectedCoordIdx(idx);
-                              setManualCoords({ lat: null, lng: null });
-                              setPoiCoords({ lat: file.lat, lng: file.lng });
-                            }}
-                          />
-                          <span className="text-xs font-bold badge badge-primary">
-                            {file.lat.toFixed(3)}, {file.lng.toFixed(3)}
-                          </span> 
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-              <label
-                htmlFor="manual-coords-input"
-                className="flex items-center gap-2 cursor-pointer mt-2"
-              >
-                <input
-                  id="manual-coords-input"
-                  type="radio"
-                  name="poi-coords"
-                  checked={selectedCoordIdx === "manual"}
-                  onChange={() => {
-                    setSelectedCoordIdx("manual");
-                    setManualCoords(manualCoords);
-                    setPoiCoords(manualCoords);
-                  }}
-                />
-                <span className="text-xs flex items-center gap-1">
-                  <MapPin size={14} />
-                  {manualCoords.lat && manualCoords.lng ? (
-                    <span>
-                      Manual:{" "}
-                      <span
-                        className="badge badge-xs badge-primary text-xs"
-                        onClick={() => {
-                          // setPickMap(true);
-                          // setShowMapModal(true);
-                        }}
-                      >
-                        {manualCoords.lat?.toFixed(3)},{" "}
-                        {manualCoords.lng?.toFixed(3)}
-                      </span>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="link link-primary p-0"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        document.getElementById("manualMap").showModal();
-                        // setPickMap(false);
-                        // setShowMapModal(true);
-                      }}
-                    >
-                      Pick on map
-                    </button>
-                  )}
-                </span>
-              </label>
-            </div> 
-            */}
-            <div className="mb-2 w-full min-h-40">
-              <label
-                htmlFor="add-tags-input"
-                className="block text-sm font-medium mb-1 text-base-content/70"
-              >
-                Tags
-              </label>
+            ) : null}
+          </button>
+          {open && (
+            <div className="mt-2 space-y-2" onClick={(e) => e.stopPropagation()}>
+              <textarea
+                value={place.description}
+                onChange={(e) => onChange({ description: e.target.value.slice(0, 1000) })}
+                rows={2}
+                placeholder="What made this place special? (optional)"
+                className="textarea textarea-sm w-full"
+                aria-label="Description"
+              />
               <AddTags
-                existingTags={poiTags}
-                onTagAdd={(tag) => setPoiTags((tags) => [...tags, tag])}
-                onTagRemove={(tag) =>
-                  setPoiTags((tags) => tags.filter((t) => t !== tag))
-                }
-                placeholder="Search Tags"
+                existingTags={place.tags}
+                onTagAdd={(tag) => onChange({ tags: [...place.tags, tag] })}
+                onTagRemove={(tag) => onChange({ tags: place.tags.filter((t) => t !== tag) })}
+                placeholder="Add tags (food, hike, beach…)"
               />
             </div>
-            <div className="w-1/2"></div>
-          </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function UploadStepOrganizePOIs({
+  photos,
+  setPhotos,
+  places,
+  setPlaces,
+  grouped,
+  setGrouped,
+  onBack,
+  onNext,
+}) {
+  const [selected, setSelected] = useState([]);
+  const [activeId, setActiveId] = useState(null);
+  const [pickingId, setPickingId] = useState(null);
+  const [naming, setNaming] = useState(false);
+  const [confirmLeftover, setConfirmLeftover] = useState(false);
+  const mapRef = useRef(null);
+
+  const photosById = useMemo(() => Object.fromEntries(photos.map((p) => [p.id, p])), [photos]);
+  const assigned = useMemo(() => new Set(places.flatMap((p) => p.photoIds)), [places]);
+  const tray = photos.filter((p) => !assigned.has(p.id));
+
+  const regroup = () => {
+    const { places: groups } = autoGroupPhotos(photos, { maxPerPlace: MAX_PHOTOS_PER_POI, maxPlaces: MAX_POIS });
+    setPlaces(groups.map((g) => ({ ...g, name: "", description: "", tags: [] })));
+    setSelected([]);
+    setGrouped(true);
+  };
+
+  // Group automatically the first time we arrive (or after photos changed)
+  useEffect(() => {
+    if (!grouped) regroup();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const updatePlace = (id, patch) =>
+    setPlaces((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+
+  const removePlace = (id) => setPlaces((prev) => prev.filter((p) => p.id !== id));
+
+  const returnPhoto = (placeId, photoId) =>
+    setPlaces((prev) =>
+      prev.map((p) => {
+        if (p.id !== placeId) return p;
+        const photoIds = p.photoIds.filter((x) => x !== photoId);
+        return { ...p, photoIds, primaryId: p.primaryId === photoId ? photoIds[0] ?? null : p.primaryId };
+      })
+    );
+
+  const addSelectedTo = (placeId) => {
+    setPlaces((prev) =>
+      prev.map((p) => {
+        if (p.id !== placeId) return p;
+        const room = MAX_PHOTOS_PER_POI - p.photoIds.length;
+        const adding = selected.slice(0, room);
+        if (selected.length > room) toast(`A place holds up to ${MAX_PHOTOS_PER_POI} photos.`, { icon: "ℹ️" });
+        const photoIds = [...p.photoIds, ...adding];
+        const coords = p.coordinates || centroid(adding.map((id) => photosById[id]));
+        return {
+          ...p,
+          photoIds,
+          primaryId: p.primaryId ?? photoIds[0],
+          coordinates: coords,
+          dateVisited: p.dateVisited || photosById[adding[0]]?.dateVisited || null,
+        };
+      })
+    );
+    setSelected([]);
+  };
+
+  const createFromSelected = () => {
+    if (places.length >= MAX_POIS) return toast.error(`A map can have up to ${MAX_POIS} places.`);
+    const ids = selected.slice(0, MAX_PHOTOS_PER_POI);
+    if (selected.length > MAX_PHOTOS_PER_POI) toast(`Added the first ${MAX_PHOTOS_PER_POI}; a place holds up to ${MAX_PHOTOS_PER_POI} photos.`, { icon: "ℹ️" });
+    const list = ids.map((id) => photosById[id]);
+    const place = {
+      id: newId("place"),
+      name: "",
+      description: "",
+      tags: [],
+      photoIds: ids,
+      primaryId: ids[0],
+      coordinates: centroid(list),
+      dateVisited: list.find((p) => p.dateVisited)?.dateVisited ?? null,
+    };
+    setPlaces((prev) => [...prev, place]);
+    setSelected([]);
+    setActiveId(place.id);
+    if (!place.coordinates) setPickingId(place.id);
+    setTimeout(() => document.getElementById(`place-${place.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+  };
+
+  const deleteTrayPhoto = (id) => {
+    setPhotos((prev) => {
+      const p = prev.find((x) => x.id === id);
+      if (p?.previewUrl) URL.revokeObjectURL(p.previewUrl);
+      return prev.filter((x) => x.id !== id);
+    });
+    setSelected((s) => s.filter((x) => x !== id));
+  };
+
+  const suggestName = async (place) => {
+    const name = await suggestPlaceName(place.coordinates);
+    if (name) updatePlace(place.id, { name });
+    else toast.error("Couldn't find a name for that spot");
+  };
+
+  const suggestAll = async () => {
+    const targets = places.filter((p) => !p.name.trim() && p.coordinates);
+    if (!targets.length) return toast("Every place already has a name", { icon: "✅" });
+    setNaming(true);
+    for (const p of targets) {
+      const name = await suggestPlaceName(p.coordinates);
+      if (name) updatePlace(p.id, { name });
+      await new Promise((r) => setTimeout(r, 1100)); // respect OpenStreetMap's 1 request/second limit
+    }
+    setNaming(false);
+  };
+
+  const sortByDate = () =>
+    setPlaces((prev) =>
+      [...prev].sort((a, b) => new Date(a.dateVisited || 0) - new Date(b.dateVisited || 0))
+    );
+
+  const problems = places.filter((p) => !p.name.trim() || !p.coordinates || !p.photoIds.length);
+  const canContinue = places.length > 0 && problems.length === 0;
+
+  const handleNext = () => {
+    if (!canContinue) {
+      const first = problems[0];
+      if (first) {
+        setActiveId(first.id);
+        document.getElementById(`place-${first.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      toast.error("Each place needs a name and a location.");
+      return;
+    }
+    if (tray.length) return setConfirmLeftover(true);
+    onNext();
+  };
+
+  const mapPoints = places
+    .filter((p) => p.coordinates)
+    .map((p) => ({
+      id: p.id,
+      lat: p.coordinates.lat,
+      lng: p.coordinates.lng,
+      name: p.name || "Unnamed place",
+      photoUrl: photosById[p.primaryId]?.previewUrl,
+      date: p.dateVisited,
+      href: null,
+    }));
+
+  return (
+    <div>
+      <div className="flex flex-col md:flex-row md:items-end gap-3 mb-5">
+        <div className="flex-1">
+          <h2 className="text-xl font-semibold">Organize your places</h2>
+          <p className="text-sm text-base-content/70">
+            We grouped photos taken close together into {places.length} place{places.length === 1 ? "" : "s"}.
+            Give each one a name, then fix anything that looks off.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={suggestAll} disabled={naming || !places.length} className="btn btn-sm btn-ghost border border-base-300 gap-1.5">
+            {naming ? <span className="loading loading-spinner loading-xs" /> : <Wand2 size={15} />}
+            Suggest names
+          </button>
+          <button onClick={sortByDate} disabled={places.length < 2} className="btn btn-sm btn-ghost border border-base-300 gap-1.5">
+            <CalendarDays size={15} /> Sort by date
+          </button>
           <button
-            className="btn btn-primary mt-2"
-            onClick={handleAddPOI}
-            disabled={
-              selectedPhotos.length === 0 ||
-              !poiName.trim() ||
-              poiCoords?.lat == null ||
-              poiCoords?.lng == null
-            }
+            onClick={() => {
+              if (places.some((p) => p.name || p.description || p.tags.length) && !window.confirm("Re-grouping replaces your current places and their names. Continue?")) return;
+              regroup();
+            }}
+            className="btn btn-sm btn-ghost border border-base-300 gap-1.5"
           >
-            Add POI
+            <Sparkles size={15} /> Re-group
           </button>
         </div>
-      )}
+      </div>
 
-      <h4 className="font-semibold mb-2">POIs ({poiArray.length})</h4>
-      <div className="space-y-2 mb-6">
-        {poiArray.map((poi, idx) => (
-          <div
-            key={idx}
-            className="flex items-center gap-2 border border-neutral bg-base-300 p-2 rounded-lg"
-          >
-            <span className="font-medium">{poi.name}</span>
-            <span className="text-xs text-neutral-500">
-              ({poi.photos.length} photo{poi.photos.length > 1 ? "s" : ""})
-            </span>
-            <button
-              className="btn btn-xs btn-circle btn-error ml-auto"
-              onClick={() => handleRemovePOI(idx)}
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_420px] gap-6 items-start">
+        {/* Left: tray + places */}
+        <div className="space-y-4 min-w-0">
+          {tray.length > 0 && (
+            <div className="rounded-2xl border border-warning/40 bg-warning/5 p-4">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <h3 className="font-semibold text-sm">Not in a place yet ({tray.length})</h3>
+                <span className="text-xs text-base-content/60">
+                  Tap photos to select, then add them to a place or start a new one.
+                </span>
+              </div>
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {tray.map((p) => {
+                  const isSel = selected.includes(p.id);
+                  return (
+                    <div key={p.id} className="relative shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelected((s) => (isSel ? s.filter((x) => x !== p.id) : [...s, p.id]))
+                        }
+                        aria-pressed={isSel}
+                        className={`block w-20 h-20 rounded-xl overflow-hidden ring-offset-2 ring-offset-base-100 transition ${
+                          isSel ? "ring-2 ring-primary" : "opacity-90 hover:opacity-100"
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.previewUrl} alt="" className="w-full h-full object-cover" />
+                        {isSel && (
+                          <span className="absolute inset-0 bg-primary/25 flex items-center justify-center">
+                            <span className="w-6 h-6 rounded-full bg-primary text-primary-content text-xs font-bold flex items-center justify-center">
+                              {selected.indexOf(p.id) + 1}
+                            </span>
+                          </span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteTrayPhoto(p.id)}
+                        className="absolute -top-1.5 -right-1.5 btn btn-xs btn-circle bg-base-100 border-base-300 hover:bg-error hover:text-error-content"
+                        aria-label="Remove photo from this map"
+                        title="Remove from map"
+                      >
+                        <X size={11} />
+                      </button>
+                      <span className="block text-[10px] text-center text-base-content/60 mt-1">
+                        {p.lat == null ? "no location" : fmtDay(p.dateVisited)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              {selected.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button onClick={createFromSelected} className="btn btn-sm btn-primary gap-1.5">
+                    <Plus size={14} /> New place from {selected.length} photo{selected.length === 1 ? "" : "s"}
+                  </button>
+                  <button onClick={() => setSelected([])} className="btn btn-sm btn-ghost">
+                    Clear selection
+                  </button>
+                  <span className="text-xs text-base-content/60 self-center">
+                    …or press <b>Add</b> on a place below.
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {places.length === 0 ? (
+            <div className="surface p-8 text-center">
+              <MapPin className="w-10 h-10 mx-auto text-primary/50 mb-2" />
+              <p className="font-medium">No places yet</p>
+              <p className="text-sm text-base-content/60">
+                Select photos in the tray above and press &ldquo;New place&rdquo;.
+              </p>
+            </div>
+          ) : (
+            places.map((place, i) => (
+              <PlaceCard
+                key={place.id}
+                place={place}
+                index={i}
+                photosById={photosById}
+                active={activeId === place.id}
+                picking={pickingId === place.id}
+                onFocus={setActiveId}
+                onChange={(patch) => updatePlace(place.id, patch)}
+                onRemove={() => removePlace(place.id)}
+                onReturnPhoto={(photoId) => returnPhoto(place.id, photoId)}
+                onAddSelected={() => addSelectedTo(place.id)}
+                canAddSelected={selected.length > 0}
+                onPickLocation={() => {
+                  setActiveId(place.id);
+                  setPickingId((cur) => (cur === place.id ? null : place.id));
+                  document.getElementById("organize-map")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }}
+                onSuggestName={suggestName}
+              />
+            ))
+          )}
+        </div>
+
+        {/* Right: live map */}
+        <div className="lg:sticky lg:top-24 space-y-2" id="organize-map">
+          <div className="rounded-2xl overflow-hidden border border-base-300">
+            <TripMap
+              ref={mapRef}
+              points={mapPoints}
+              variant="photo"
+              numbered
+              showRoute
+              activeId={pickingId ? null : activeId}
+              popup={false}
+              onSelect={(p) => {
+                setActiveId(p.id);
+                document.getElementById(`place-${p.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+              onMapClick={
+                pickingId
+                  ? ({ lat, lng }) => {
+                      updatePlace(pickingId, { coordinates: { lat, lng } });
+                      toast.success("Location set");
+                      setPickingId(null);
+                    }
+                  : undefined
+              }
+              className="h-72 lg:h-[calc(100vh-12rem)] lg:max-h-[640px]"
             >
-              <Trash2 size={14} />
-            </button>
+              {pickingId && (
+                <div className="absolute top-3 left-3 right-16 bg-primary text-primary-content text-sm rounded-xl px-3 py-2 shadow-lg flex items-center gap-2">
+                  <Crosshair size={16} className="shrink-0" />
+                  <span className="flex-1">
+                    Click the map to place <b>{places.find((p) => p.id === pickingId)?.name || "this place"}</b>
+                  </span>
+                  <button onClick={() => setPickingId(null)} className="btn btn-xs btn-ghost text-primary-content">
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </TripMap>
           </div>
-        ))}
+          <p className="text-xs text-base-content/60 flex items-start gap-1.5">
+            <Info size={13} className="shrink-0 mt-0.5" />
+            Numbers show the order places will appear in your map. &ldquo;Suggest names&rdquo; looks up each
+            location on OpenStreetMap.
+          </p>
+        </div>
       </div>
-      <div className="flex justify-between">
-        <button className="btn btn-ghost" onClick={onBack}>
-          Back
+
+      <div className="mt-8 pt-5 border-t border-base-300 flex items-center justify-between gap-3">
+        <button className="btn btn-ghost gap-1.5" onClick={onBack}>
+          <ArrowLeft size={16} /> Photos
         </button>
-        <button
-          className="btn btn-primary"
-          onClick={onNext}
-          disabled={poiArray.length === 0 || unassignedPhotos.length > 0}
-        >
-          Next: Map Summary
-        </button>
+        <div className="flex items-center gap-3">
+          {problems.length > 0 && (
+            <span className="hidden sm:inline text-sm text-warning">
+              {problems.length} place{problems.length === 1 ? " needs" : "s need"} a name or location
+            </span>
+          )}
+          <button className="btn btn-primary gap-1.5" onClick={handleNext} disabled={!places.length}>
+            Review & publish <ArrowRight size={16} />
+          </button>
+        </div>
       </div>
-      <ModalPortal>
-        <dialog id="viewMap" className="modal w-full h-full">
-          <div
-            className={`relative bg-base-200 rounded-lg shadow-lg border border-neutral p-4 ${
-              isExpanded ? "w-full h-full" : ""
-            }`}
-          >
-            <div className="flex justify-between items-center mb-4">
-              <h4 className="font-semibold">Location on Map</h4>
-              <form method="dialog">
-                <button className="btn btn-circle btn-ghost">
-                  <X />
-                </button>
-              </form>
+
+      {confirmLeftover && (
+        <div className="modal modal-open" role="dialog" aria-modal="true">
+          <div className="modal-box">
+            <h3 className="font-semibold text-lg">
+              {tray.length} photo{tray.length === 1 ? " isn't" : "s aren't"} in a place
+            </h3>
+            <p className="py-3 text-sm text-base-content/70">
+              Photos that aren&apos;t in a place won&apos;t be added to this map. You can go back and add them, or
+              continue without them.
+            </p>
+            <div className="modal-action">
+              <button className="btn btn-ghost" onClick={() => setConfirmLeftover(false)}>
+                Go back
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  setConfirmLeftover(false);
+                  onNext();
+                }}
+              >
+                Continue without them
+              </button>
             </div>
-            <Map
-              coordArray={[mapCoords]}
-              onExpandChange={handleMapExpandChange}
-            />
           </div>
-        </dialog>
-      </ModalPortal>
-      <ModalPortal>
-        <dialog id="manualMap" className="modal w-full h-full">
-          <div
-            className={`relative bg-base-200 rounded-lg shadow-lg border border-neutral p-4 ${
-              isExpanded ? "w-full h-full" : ""
-            }`}
-          >
-            <div className="flex justify-between items-center mb-4">
-              <h4 className="font-semibold">Pick Location on Map</h4>
-              <form method="dialog">
-                <button className="btn btn-circle btn-ghost">
-                  <X />
-                </button>
-              </form>
-            </div>
-            <ManualMap
-              onSetCoords={handleSetManualCoords}
-              onExpandChange={handleMapExpandChange}
-            />
-          </div>
-        </dialog>
-      </ModalPortal>
+          <button className="modal-backdrop" onClick={() => setConfirmLeftover(false)} aria-label="Close" />
+        </div>
+      )}
     </div>
   );
 }

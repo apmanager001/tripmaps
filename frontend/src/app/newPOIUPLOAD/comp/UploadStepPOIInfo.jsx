@@ -98,10 +98,10 @@ export default function UploadStepPOIInfo({
             ) : (
               <>
                 <div className="font-medium mb-1">{poi.name}</div>
-                <div className="text-sm text-neutral-600 mb-1">
+                <div className="text-sm text-base-content/70 mb-1">
                   {poi.description}
                 </div>
-                <div className="text-xs text-neutral-500 mb-1">
+                <div className="text-xs text-base-content/60 mb-1">
                   Tags: {poi.tags.join(", ")}
                 </div>
                 <button

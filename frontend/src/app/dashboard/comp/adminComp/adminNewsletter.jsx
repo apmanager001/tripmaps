@@ -79,9 +79,9 @@ const AdminNewsletter = () => {
       {isDropdownOpen && (
         <div className="p-6 border-t border-base-100 bg-base-200">
           {loading ? (
-            <div className="text-sm text-neutral">Loading subscribers...</div>
+            <div className="text-sm text-base-content">Loading subscribers...</div>
           ) : data.length === 0 ? (
-            <div className="text-sm text-neutral">No subscribers found.</div>
+            <div className="text-sm text-base-content">No subscribers found.</div>
           ) : (
             <ul className="space-y-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {data.map((subscriber) => (
@@ -94,7 +94,7 @@ const AdminNewsletter = () => {
                       {subscriber.email}
                     </div>
                     {subscriber.name && (
-                      <div className="text-xs text-neutral-500">
+                      <div className="text-xs text-base-content/60">
                         {subscriber.name}
                       </div>
                     )}

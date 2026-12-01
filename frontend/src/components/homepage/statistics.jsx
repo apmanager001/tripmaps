@@ -50,13 +50,13 @@ export default function Statistics() {
       icon: <MapPin className="w-8 h-8" />,
       value: stats?.totalMaps || 0,
       label: "Maps Created",
-      color: "text-blue-500",
+      color: "text-primary",
     },
     {
       icon: <Users className="w-8 h-8" />,
       value: stats?.totalUsers || 0,
       label: "Active Users",
-      color: "text-green-500",
+      color: "text-success",
     },
     {
       icon: <Globe className="w-8 h-8" />,
@@ -68,7 +68,7 @@ export default function Statistics() {
       icon: <Heart className="w-8 h-8" />,
       value: stats?.totalPhotos || 0,
       label: "Photos Shared",
-      color: "text-red-500",
+      color: "text-error",
     },
   ];
 
@@ -82,9 +82,9 @@ export default function Statistics() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="text-center">
-                <div className="animate-pulse bg-gray-200 rounded-lg h-16 w-16 mx-auto mb-4"></div>
-                <div className="animate-pulse bg-gray-200 rounded h-8 w-20 mx-auto mb-2"></div>
-                <div className="animate-pulse bg-gray-200 rounded h-4 w-24 mx-auto"></div>
+                <div className="animate-pulse bg-base-300 rounded-lg h-16 w-16 mx-auto mb-4"></div>
+                <div className="animate-pulse bg-base-300 rounded h-8 w-20 mx-auto mb-2"></div>
+                <div className="animate-pulse bg-base-300 rounded h-4 w-24 mx-auto"></div>
               </div>
             ))}
           </div>

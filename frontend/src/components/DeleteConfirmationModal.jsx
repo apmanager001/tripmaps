@@ -64,7 +64,7 @@ const DeleteConfirmationModal = ({
             </div>
             <div>
               <h3 className="text-lg font-semibold">{title}</h3>
-              <p className="text-sm text-neutral-content">
+              <p className="text-sm text-base-content/70">
                 This action cannot be undone
               </p>
             </div>
@@ -92,7 +92,7 @@ const DeleteConfirmationModal = ({
 
         {/* Content */}
         <div className="mb-6">
-          <p className="text-neutral-content">{message}</p>
+          <p className="text-base-content/70">{message}</p>
         </div>
 
         {/* Action Buttons */}

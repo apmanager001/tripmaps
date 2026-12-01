@@ -17,22 +17,22 @@ const AddingPoisPage = () => {
   return (
     <div className="min-h-screen bg-base-100">
       {/* Header */}
-      <div className="bg-primary text-primary-content py-8">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center gap-4 mb-4">
+      <div className="bg-base-200 bg-topo border-b border-base-300 py-10 md:py-14">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="flex flex-col items-start gap-3 mb-3">
             <Link
               href="/guide"
-              className="btn btn-ghost btn-sm text-primary-content"
+              className="btn btn-ghost btn-sm -ml-3 text-base-content/70"
             >
               <ArrowLeft size={16} />
               Back to Guide
             </Link>
             <div className="flex items-center gap-3">
-              <MapPin size={28} />
-              <h1 className="text-3xl font-bold">Adding Points of Interest</h1>
+              <MapPin size={28} className="text-primary shrink-0" />
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Adding Points of Interest</h1>
             </div>
           </div>
-          <p className="text-lg opacity-90">
+          <p className="text-lg text-base-content/70">
             Learn how to add locations using GPS photos or manual entry.
           </p>
         </div>
@@ -57,7 +57,7 @@ const AddingPoisPage = () => {
                   <MapPin size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Location Data</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   GPS coordinates and address information
                 </p>
               </div>
@@ -66,7 +66,7 @@ const AddingPoisPage = () => {
                   <Camera size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Photos & Media</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Images and visual content from your visit
                 </p>
               </div>
@@ -75,7 +75,7 @@ const AddingPoisPage = () => {
                   <Info size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Details & Notes</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Descriptions, tags, and personal notes
                 </p>
               </div>

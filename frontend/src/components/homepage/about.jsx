@@ -1,75 +1,55 @@
-"use client";
 import Link from "next/link";
-import { MapPin, Users, Heart, Globe } from "lucide-react";
+import { Upload, MapPinned, Share2, ArrowRight } from "lucide-react";
+import SectionHeader from "./SectionHeader";
+
+const steps = [
+  {
+    icon: Upload,
+    title: "Upload your photos",
+    body: "Drop in photos from your phone or camera. We read the GPS and date from each one automatically.",
+  },
+  {
+    icon: MapPinned,
+    title: "Shape your story",
+    body: "Group photos into places, add names, notes and tags, and arrange them into a trip map.",
+  },
+  {
+    icon: Share2,
+    title: "Share or keep it private",
+    body: "Send one link to family, post to social, or keep it as your own private travel journal.",
+  },
+];
 
 export default function About() {
   return (
-    <section className="my-16 px-6 bg-gradient-to-br from-base-200/50 to-base-100/50 py-12">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-primary mb-4">
-            Discover the World Together
-          </h2>
-          <p className="text-lg text-base-content/80 max-w-3xl mx-auto">
-            TripMaps is your personal travel companion that helps you create,
-            share, and discover amazing journeys around the world. Connect with
-            fellow travelers and explore hidden gems through community-curated
-            maps.
-          </p>
-        </div>
+    <section className="py-16 md:py-24 px-6">
+      <div className="max-w-7xl mx-auto">
+        <SectionHeader
+          align="center"
+          eyebrow="How it works"
+          title="From camera roll to travel map"
+          description="No manual pin-dropping. Your photos already know where you've been."
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <div className="text-center p-6 bg-base-100 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-            <div className="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center">
-              <MapPin className="w-8 h-8 text-primary" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Create Maps</h3>
-            <p className="text-sm text-base-content/70">
-              Mark your favorite spots and create personalized travel maps with
-              detailed locations
-            </p>
-          </div>
+        <ol className="grid md:grid-cols-3 gap-6">
+          {steps.map(({ icon: Icon, title, body }, i) => (
+            <li key={title} className="surface p-6 relative">
+              <span className="absolute top-5 right-6 text-5xl font-bold text-base-content/5 select-none">
+                {i + 1}
+              </span>
+              <div className="w-12 h-12 mb-5 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <Icon size={22} />
+              </div>
+              <h3 className="font-semibold text-lg mb-2">{title}</h3>
+              <p className="text-sm text-base-content/70 leading-relaxed">{body}</p>
+            </li>
+          ))}
+        </ol>
 
-          <div className="text-center p-6 bg-base-100 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-            <div className="w-16 h-16 mx-auto mb-4 bg-secondary/10 rounded-full flex items-center justify-center">
-              <Users className="w-8 h-8 text-secondary" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Share Experiences</h3>
-            <p className="text-sm text-base-content/70">
-              Share your travel adventures with the community and discover new
-              destinations
-            </p>
-          </div>
-
-          <div className="text-center p-6 bg-base-100 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-            <div className="w-16 h-16 mx-auto mb-4 bg-accent/10 rounded-full flex items-center justify-center">
-              <Heart className="w-8 h-8 text-accent" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Connect & Like</h3>
-            <p className="text-sm text-base-content/70">
-              Follow other travelers, like their maps, and build connections
-              with the community
-            </p>
-          </div>
-
-          <div className="text-center p-6 bg-base-100 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-            <div className="w-16 h-16 mx-auto mb-4 bg-info/10 rounded-full flex items-center justify-center">
-              <Globe className="w-8 h-8 text-info" />
-            </div>
-            <h3 className="font-semibold text-lg mb-2">Explore Globally</h3>
-            <p className="text-sm text-base-content/70">
-              Discover popular destinations and hidden gems from travelers
-              worldwide
-            </p>
-          </div>
-        </div>
-
-        <div className="text-center">
-          <Link
-            href="/about"
-            className="btn btn-primary btn-lg hover:btn-secondary transition-colors"
-          >
-            Learn More About TripMaps
+        <div className="text-center mt-10">
+          <Link href="/guide/gettingStarted" className="btn btn-ghost text-primary group">
+            Read the getting started guide
+            <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
       </div>

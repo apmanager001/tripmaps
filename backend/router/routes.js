@@ -34,6 +34,7 @@ const {
 } = require("../controllers/userController");
 
 const {
+  searchMapsByArea,
   createMap,
   getMap,
   getUserMaps,
@@ -155,6 +156,16 @@ const {
   getVisitedCountries,
 } = require("../controllers/vistedCountryController");
 
+const {
+  getWishlist,
+  getWishlistIds,
+  addToWishlist,
+  updateWishlistItem,
+  removeFromWishlist,
+} = require("../controllers/wishlistController");
+
+const { getSitemapData } = require("../controllers/seoController");
+
 // ===== AUTHENTICATION ROUTES =====
 router.post("/register", validateRegistration, registerUser);
 router.post("/login", validateLogin, loginUser);
@@ -192,6 +203,7 @@ router.put("/users/profile", jwtAuth, updateProfile);
 
 // ===== MAP ROUTES =====
 router.post("/maps", jwtAuth, checkMapLimit, validateMapData, createMap);
+router.get("/maps/search/area", searchMapsByArea);
 router.get("/maps/search", optionalJwtAuth, searchMaps);
 router.get("/maps/popular", optionalJwtAuth, getPopularMaps);
 router.get("/maps/:id", optionalJwtAuth, getMap);
@@ -214,7 +226,7 @@ router.get("/pois/popular", getPopularPOIs);
 router.get("/pois/:id", getPOI);
 router.put("/pois/:id", jwtAuth, updatePOI);
 router.delete("/pois/:id", jwtAuth, deletePOI);
-router.get("/maps/:mapId/pois", getPOIsByMap);
+router.get("/maps/:mapId/pois", optionalJwtAuth, getPOIsByMap);
 router.post("/maps/:mapId/pois/:poiId", jwtAuth, addPOIToMap);
 router.post("/pois/:id/like", jwtAuth, togglePOILike);
 
@@ -320,5 +332,15 @@ router.patch("/mapPrivacy/:id/privacy", jwtAuth, toggleMapPrivacy);
 router.get("/dashboard/:id", jwtAuth, getUserDashboard);
 router.post("/mymaps", jwtAuth, validateMapData, createMap);
 router.get("/map/:id", getMap);
+
+// ===== WISHLIST ROUTES =====
+router.get("/wishlist", jwtAuth, getWishlist);
+router.get("/wishlist/ids", jwtAuth, getWishlistIds);
+router.post("/wishlist/:poiId", jwtAuth, addToWishlist);
+router.patch("/wishlist/:poiId", jwtAuth, updateWishlistItem);
+router.delete("/wishlist/:poiId", jwtAuth, removeFromWishlist);
+
+// ===== SEO =====
+router.get("/sitemap-data", getSitemapData);
 
 module.exports = router;

@@ -194,7 +194,7 @@ export default function NewMap({
                             />
                           ) : (
                             <div className="w-12 h-12 bg-base-300 rounded-lg flex items-center justify-center">
-                              <MapPin size={16} className="text-neutral-500" />
+                              <MapPin size={16} className="text-base-content/60" />
                             </div>
                           )}
                         </div>
@@ -221,13 +221,13 @@ export default function NewMap({
                       <td>
                         <div className="max-w-xs">
                           {displayData.description ? (
-                            <div className="text-sm text-neutral-700 bg-base-100 border border-base-300 rounded-lg p-3 h-20 overflow-hidden">
+                            <div className="text-sm text-base-content/80 bg-base-100 border border-base-300 rounded-lg p-3 h-20 overflow-hidden">
                               <p className="line-clamp-3 text-xs leading-relaxed">
                                 {displayData.description}
                               </p>
                             </div>
                           ) : (
-                            <div className="text-sm text-neutral-500 bg-base-100 border border-base-300 rounded-lg p-3 h-20 flex items-center justify-center">
+                            <div className="text-sm text-base-content/60 bg-base-100 border border-base-300 rounded-lg p-3 h-20 flex items-center justify-center">
                               <span className="text-xs">No description</span>
                             </div>
                           )}
@@ -240,44 +240,44 @@ export default function NewMap({
                               displayData.date_visited
                             ).toLocaleDateString()
                           ) : (
-                            <span className="text-xs text-neutral-500">
+                            <span className="text-xs text-base-content/60">
                               Not set
                             </span>
                           )}
                         </div>
                       </td>
                       <td>
-                        <div className="text-sm text-neutral-600">
+                        <div className="text-sm text-base-content/70">
                           {displayData.lat && displayData.lng ? (
                             <div className="space-y-2 py-1">
                               <div className="flex items-center gap-2">
-                                <div className="p-1 bg-green-100 rounded">
+                                <div className="p-1 bg-success/10 rounded">
                                   <MapPin
                                     size={10}
-                                    className="text-green-600"
+                                    className="text-success"
                                   />
                                 </div>
                                 <div className="flex flex-col">
-                                  <span className="text-xs text-neutral-500 font-medium">
+                                  <span className="text-xs text-base-content/60 font-medium">
                                     Latitude
                                   </span>
-                                  <span className="font-mono text-xs text-neutral-700">
+                                  <span className="font-mono text-xs text-base-content/80">
                                     {displayData.lat.toFixed(6)}
                                   </span>
                                 </div>
                               </div>
                               <div className="flex items-center gap-2">
-                                <div className="p-1 bg-green-100 rounded">
+                                <div className="p-1 bg-success/10 rounded">
                                   <MapPin
                                     size={10}
-                                    className="text-green-600"
+                                    className="text-success"
                                   />
                                 </div>
                                 <div className="flex flex-col">
-                                  <span className="text-xs text-neutral-500 font-medium">
+                                  <span className="text-xs text-base-content/60 font-medium">
                                     Longitude
                                   </span>
-                                  <span className="font-mono text-xs text-neutral-700">
+                                  <span className="font-mono text-xs text-base-content/80">
                                     {displayData.lng.toFixed(6)}
                                   </span>
                                 </div>
@@ -285,11 +285,11 @@ export default function NewMap({
                             </div>
                           ) : (
                             <div className="flex flex-col items-center justify-center text-center">
-                              <div className="p-2 bg-red-50 border border-red-200 rounded-lg mb-2 w-full">
-                                <span className="text-xs text-red-600 font-medium">
+                              <div className="p-2 bg-error/10 border border-error/30 rounded-lg mb-2 w-full">
+                                <span className="text-xs text-error font-medium">
                                   ⚠️ No coordinates
                                 </span>
-                                <span className="text-xs text-red-500 block mt-1">
+                                <span className="text-xs text-error block mt-1">
                                   Will not be shown on map
                                 </span>
                               </div>
@@ -312,7 +312,7 @@ export default function NewMap({
                               ))}
                             </div>
                           ) : (
-                            <span className="text-xs text-neutral-500">
+                            <span className="text-xs text-base-content/60">
                               No tags
                             </span>
                           )}
@@ -350,7 +350,7 @@ export default function NewMap({
 
       {/* Empty State */}
       {safeCoordArray.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-base-content/60">
           No POIs added to map yet. Search and add POIs from the section above.
         </div>
       )}

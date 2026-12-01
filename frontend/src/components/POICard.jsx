@@ -13,15 +13,13 @@ import {
   Edit,
   Eye,
   Trash2,
-  Lock,
-  Globe,
   Heart,
   Flag,
-  Info,
   Navigation,
+  Image as ImageIcon,
 } from "lucide-react";
 import FlagModal from "./FlagModal";
-import POIPhotoGallery from "./POIPhotoGallery";
+import WishlistButton from "./WishlistButton";
 import { createPortal } from "react-dom";
 
 const POICard = ({
@@ -41,7 +39,6 @@ const POICard = ({
 }) => {
   const { isAuthenticated, user } = useAuthStore();
   const queryClient = useQueryClient();
-  const [showDescriptionTooltip, setShowDescriptionTooltip] = useState(false);
   const [isClient, setIsClient] = useState(false);
   // POI delete mutation
   const deleteMutation = useMutation({
@@ -68,6 +65,7 @@ const POICard = ({
   // Use POI store for modal management
   const {
     showPhotoGallery,
+    selectedPOI,
     showFlagModal,
     flaggingPhoto,
     openPhotoGallery,
@@ -154,11 +152,7 @@ const POICard = ({
   const handleViewPhotos = (e) => {
     e.stopPropagation();
     openPhotoGallery(poi, 0);
-  };
-
-  const handleDescriptionToggle = (e) => {
-    e.stopPropagation();
-    setShowDescriptionTooltip(!showDescriptionTooltip);
+    return
   };
 
   const handleNavigateToMap = (e) => {
@@ -188,85 +182,91 @@ const POICard = ({
     ? primaryOrFirstPhoto?.s3Url || primaryOrFirstPhoto?.fullUrl
     : null;
 
-  const buttonBackground =
-    "btn btn-sm bg-black/30 hover:bg-black/80 rounded-lg";
+  const overlayBtn =
+    "btn btn-sm btn-circle border-0 bg-black/45 hover:bg-black/70 text-white backdrop-blur-sm";
+  const actionBtn = "btn btn-sm btn-ghost gap-1.5 text-base-content/70 hover:text-base-content";
+  const visitedDate = primaryOrFirstPhoto?.date_visited
+    ? new Date(primaryOrFirstPhoto.date_visited).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
 
   return (
     <>
       <div
         id={`poi-${poi._id}`}
-        className={`relative bg-base-100 rounded-xl shadow-lg border border-base-300 h-full flex flex-col hover:shadow-xl transition-all duration-200 group overflow-hidden ${
-          compact ? "max-w-sm" : ""
+        className={`relative bg-base-100 rounded-2xl h-full flex flex-col group overflow-hidden poiContainer ${
+          compact ? "max-w-sm w-full" : ""
         } ${className}`}
         onClick={onClick}
         style={{ cursor: onClick ? "pointer" : "default" }}
       >
-        {/* Background Image */}
-        {hasImage ? (
-          <div className="absolute inset-0 z-0">
-            <Image
-              src={imageUrl}
-              width="400"
-              height="300"
-              alt={poi.locationName}
-              priority={false}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-            />
-            {/* Dark overlay for better text readability */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
-          </div>
-        ) : (
-          <div className="absolute inset-0 z-0 bg-gradient-to-br from-base-100 to-base-300 flex items-center justify-center">
-            <MapPin className="w-24 h-24 text-neutral-400" />
-          </div>
-        )}
+        {/* Photo */}
+        <div className="relative aspect-[4/3] overflow-hidden bg-base-200">
+          {hasImage ? (
+            <>
+              <Image
+                src={imageUrl}
+                width="480"
+                height="360"
+                alt={poi.locationName}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+              <button
+                type="button"
+                onClick={handleViewPhotos}
+                aria-label={`View photos of ${poi.locationName}`}
+                className="absolute inset-0 flex items-center justify-center bg-black/0 hover:bg-black/25 transition-colors cursor-pointer"
+              >
+                <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-base-100/90 text-base-content text-sm font-medium px-3 py-1.5 rounded-full shadow">
+                  View photos
+                </span>
+              </button>
+            </>
+          ) : (
+            <div className="absolute inset-0 bg-topo flex items-center justify-center">
+              <MapPin className="w-12 h-12 text-primary/40" />
+            </div>
+          )}
 
-        {/* Content Overlay */}
-        <div
-          className={`relative z-10 flex flex-col h-full p-6 ${
-            compact ? "p-4" : ""
-          }`}
-        >
-          {/* Top Row - Action Buttons */}
-          <div className="flex items-start justify-between mb-3">
-            {/* Left side - Photo count badge */}
-            <div className="flex-shrink-0">
+          {/* Top overlay controls */}
+          <div className="absolute inset-x-0 top-0 p-3 flex items-start justify-between pointer-events-none">
+            <div className="pointer-events-auto">
               {hasImage && poi.photos.length > 1 && (
-                <div
-                  className={`${buttonBackground} rounded-full text-sm font-medium`}
+                <button
+                  type="button"
+                  onClick={handleViewPhotos}
+                  className="badge gap-1 bg-black/55 text-white border-0 backdrop-blur-sm cursor-pointer"
                 >
-                  +{poi.photos.length - 1} more
-                </div>
+                  <ImageIcon size={12} /> {poi.photos.length}
+                </button>
               )}
             </div>
-
-            {/* Right side - Flag and Delete buttons */}
-            {showActions && (
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {showFlagButton && hasImage && (
-                  <div
-                    className="tooltip tooltip-bottom "
-                    data-tip="Flag photo"
-                  >
+            {(showActions || !isCreator) && (
+              <div className="flex items-center gap-1.5 pointer-events-auto">
+                {!isCreator && <WishlistButton poiId={poi._id} variant="icon" />}
+                {showActions && showFlagButton && hasImage && (
+                  <div className="tooltip tooltip-bottom" data-tip="Report photo">
                     <button
-                      onClick={(e) =>
-                        handleFlagPhoto(e, primaryOrFirstPhoto, poi)
-                      }
-                      className={`${buttonBackground} hover:bg-error`}
+                      onClick={(e) => handleFlagPhoto(e, primaryOrFirstPhoto, poi)}
+                      className={`${overlayBtn} hover:bg-error`}
+                      aria-label="Report photo"
                     >
-                      <Flag size={16} />
+                      <Flag size={14} />
                     </button>
                   </div>
                 )}
-
-                {isCreator && (
-                  <div className="tooltip tooltip-bottom" data-tip="Delete POI">
+                {showActions && isCreator && (
+                  <div className="tooltip tooltip-bottom" data-tip="Delete place">
                     <button
                       onClick={handleDelete}
-                      className={`${buttonBackground}  hover:bg-error `}
+                      className={`${overlayBtn} hover:bg-error`}
+                      aria-label="Delete place"
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 )}
@@ -274,226 +274,88 @@ const POICard = ({
             )}
           </div>
 
-          {/* Spacer to push content to bottom */}
-          <div className="flex-1"></div>
-
-          {/* Bottom Content */}
-          <div className="space-y-4">
-            {/* Title with Info Icon */}
-            <div className="flex items-center justify-between gap-2">
-              <Link
-                href={`/point_of_interest/${poi._id}`}
-                className={`bg-black/30 hover:bg-black/80 text-xl font-bold rounded-lg px-4 py-2 text-white whitespace-normal break-words w-full max-w-xs`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                {poi.locationName}
-              </Link>
-
-              {/* Description Icon Button */}
-              {poi.description && (
-                <div className="relative flex-shrink-0 ">
-                  <button
-                    onClick={handleDescriptionToggle}
-                    onMouseEnter={() => setShowDescriptionTooltip(true)}
-                    onMouseLeave={() => setShowDescriptionTooltip(false)}
-                    className={`${buttonBackground} p-2`}
-                  >
-                    <Info size={16} />
-                  </button>
-
-                  {/* Description Tooltip */}
-                  {showDescriptionTooltip && (
-                    <div
-                      className="absolute top-full right-0 mt-2 p-3 bg-black/90 text-white rounded-lg shadow-lg backdrop-blur-sm max-w-60 z-20"
-                      style={{ width: "min(320px, calc(100vw - 2rem))" }}
-                    >
-                      <p className="text-sm leading-relaxed line-clamp-4">
-                        {poi.description}
-                      </p>
-                      {/* Arrow pointing to button */}
-                      <div className="absolute bottom-full right-4 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-black/90"></div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Tags */}
-            {poi.tags && poi.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {poi.tags.slice(0, 3).map((tag, tagIndex) => (
-                  <span
-                    key={tagIndex}
-                    className="badge badge-primary badge-sm bg-primary/60 text-white border-0 backdrop-blur-sm"
-                  >
-                    {typeof tag === "object" ? tag.name : tag}
-                  </span>
-                ))}
-                {poi.tags.length > 3 && (
-                  <span className="badge badge-neutral badge-sm bg-neutral/80 text-white border-0 backdrop-blur-sm">
-                    +{poi.tags.length - 3} more
-                  </span>
-                )}
-              </div>
-            )}
-
-            {/* Coordinates
-            {poi.lat && poi.lng && (
-              <div className="text-xs text-white/80 drop-shadow-lg">
-                📍 {poi.lat.toFixed(6)}, {poi.lng.toFixed(6)}
-              </div>
-            )} */}
-
-            {/* Photo date badge */}
-            {hasImage && primaryOrFirstPhoto?.date_visited && (
-              <div className="text-xs text-white/90 drop-shadow-lg badge badge-primary badge-sm bg-accent/60 border-0 backdrop-blur-sm">
-                <CalendarDays size={14} />
-                {new Date(
-                  primaryOrFirstPhoto.date_visited
-                ).toLocaleDateString()}
-              </div>
-            )}
-
-            {/* Privacy Status */}
-            <div className="flex items-center gap-2">
-              {poi.isPrivate ? (
-                <div className={` ${buttonBackground} pointer-events-none`}>
-                  <Lock size={14} />
-                  <span className="text-sm font-medium">Private</span>
-                </div>
-              ) : (
-                <div className={`${buttonBackground} pointer-events-none`}>
-                  <Globe size={14} />
-                  <span className="text-sm font-medium">Public</span>
-                </div>
-              )}
-            </div>
-
-            {/* Action Buttons Row */}
-            <div className="flex items-center justify-evenly pt-2">
-              {/* Privacy Status
-              <div className="flex items-center gap-2">
-                {poi.isPrivate ? (
-                  <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-black/60 text-white backdrop-blur-sm">
-                    <Lock size={14} />
-                    <span className="text-sm font-medium">Private</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-black/60 text-white backdrop-blur-sm">
-                    <Globe size={14} />
-                    <span className="text-sm font-medium">Public</span>
-                  </div>
-                )}
-              </div> */}
-
-              {/* Like, View Photos, and Edit buttons */}
-              <div className="flex items-center gap-2">
-                {showLikeButton && (
-                  <div
-                    className="tooltip tooltip-top"
-                    data-tip={
-                      !isAuthenticated ? "Please log in" : "Like location"
-                    }
-                  >
-                    <button
-                      onClick={handleLike}
-                      disabled={likeMutation.isPending || !isAuthenticated}
-                      className={` btn btn-sm rounded-lg  ${
-                        poi.isLiked
-                          ? "bg-red-600/80"
-                          : "bg-black/30 hover:bg-black/80"
-                      }`}
-                    >
-                      <Heart
-                        size={16}
-                        className={poi.isLiked ? "fill-current" : ""}
-                      />
-                      {poi.likesCount > 0 && (
-                        <span className="text-sm font-medium">
-                          {poi.likesCount}
-                        </span>
-                      )}
-                    </button>
-                  </div>
-                )}
-
-                {/* Navigation Button */}
-                {mapLocation && poi.lat && poi.lng && (
-                  <div
-                    className="tooltip tooltip-top"
-                    data-tip="Navigate to location on map"
-                  >
-                    <button
-                      onClick={handleNavigateToMap}
-                      className="rounded-lg btn btn-sm bg-black/30 hover:bg-black/80"
-                    >
-                      <Navigation size={16} />
-                    </button>
-                  </div>
-                )}
-
-                {/* View Photos Button */}
-                {hasImage && (
-                  <div className="tooltip tooltip-top " data-tip="View photos">
-                    <button
-                      onClick={handleViewPhotos}
-                      className="btn btn-sm bg-black/30 rounded-lg hover:bg-black/80"
-                    >
-                      <Eye size={16} />
-                    </button>
-                  </div>
-                )}
-
-                {showActions && isCreator && (
-                  <div className="tooltip tooltip-top" data-tip="Edit POI">
-                    <button
-                      onClick={handleEdit}
-                      className="btn bg-black/30 rounded-lg hover:bg-black/80 btn-sm"
-                    >
-                      <Edit size={16} />
-                      <span className="text-sm font-medium">Edit</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Overlay Button */}
-            {overlayButton && (
-              <div className="flex justify-end">{overlayButton}</div>
-            )}
-          </div>
+          {visitedDate && (
+            <span className="absolute bottom-3 left-3 badge badge-sm gap-1 bg-black/55 text-white border-0 backdrop-blur-sm pointer-events-none">
+              <CalendarDays size={12} />
+              {visitedDate}
+            </span>
+          )}
         </div>
 
-        {/* Click overlay for photo gallery */}
-        {hasImage && (
-          <div
-            className="absolute inset-0 z-5 opacity-0 hover:opacity-100 transition-opacity duration-200 cursor-pointer"
-            onClick={handleViewPhotos}
-          >
-            <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-              <div className="bg-white/90 text-black px-4 py-2 rounded-lg font-medium">
-                View Photos
-              </div>
+        {/* Body */}
+        <div className="p-4 flex flex-col gap-2 flex-1">
+          <h3 className="font-semibold text-lg leading-snug">
+            <Link
+              href={`/point_of_interest/${poi._id}`}
+              className="hover:text-primary transition-colors line-clamp-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {poi.locationName}
+            </Link>
+          </h3>
+
+          {poi.description && (
+            <p className="text-sm text-base-content/70 line-clamp-2">{poi.description}</p>
+          )}
+
+          {poi.tags && poi.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {poi.tags.slice(0, 3).map((tag, tagIndex) => (
+                <span key={tagIndex} className="badge badge-sm badge-soft badge-primary">
+                  {typeof tag === "object" ? tag.name : tag}
+                </span>
+              ))}
+              {poi.tags.length > 3 && (
+                <span className="badge badge-sm badge-ghost">+{poi.tags.length - 3}</span>
+              )}
             </div>
+          )}
+
+          {/* Actions */}
+          <div className="mt-auto pt-2 -mx-2 flex items-center gap-1 border-t border-base-300/70">
+            {showLikeButton && (
+              <div className="tooltip tooltip-top" data-tip={!isAuthenticated ? "Log in to like" : poi.isLiked ? "Unlike" : "Like"}>
+                <button
+                  onClick={handleLike}
+                  disabled={likeMutation.isPending || !isAuthenticated}
+                  aria-pressed={!!poi.isLiked}
+                  className={`${actionBtn} ${poi.isLiked ? "!text-accent" : ""}`}
+                >
+                  <Heart size={16} className={poi.isLiked ? "fill-current" : ""} />
+                  <span className="text-sm">{poi.likesCount || 0}</span>
+                </button>
+              </div>
+            )}
+
+            {mapLocation && poi.lat && poi.lng && (
+              <div className="tooltip tooltip-top" data-tip="Show on map">
+                <button onClick={handleNavigateToMap} className={actionBtn} aria-label="Show on map">
+                  <Navigation size={16} />
+                </button>
+              </div>
+            )}
+
+            {hasImage && (
+              <div className="tooltip tooltip-top" data-tip="View photos">
+                <button onClick={handleViewPhotos} className={actionBtn} aria-label="View photos">
+                  <Eye size={16} />
+                </button>
+              </div>
+            )}
+
+            {showActions && isCreator && (
+              <button onClick={handleEdit} className={`${actionBtn} ml-auto`}>
+                <Edit size={15} />
+                <span className="text-sm">Edit</span>
+              </button>
+            )}
+
+            {overlayButton && <div className="ml-auto">{overlayButton}</div>}
           </div>
-        )}
+        </div>
       </div>
 
-      {/* POI Photo Gallery */}
-      <POIPhotoGallery
-        isOpen={showPhotoGallery}
-        onClose={() => {
-          // Close the photo gallery using the store
-          const { closePhotoGallery } = usePOIStore.getState();
-          closePhotoGallery();
-        }}
-        poi={poi}
-        initialPhotoIndex={0} // This will be managed by the store
-        showFlagButton={showFlagButton}
-        onFlagPhoto={handleFlagPhoto}
-      />
-
+      {/* Gallery is rendered once at app root via POIGalleryProvider */}
       {/* Flag Modal - Rendered via Portal */}
       {showFlagModal &&
         flaggingPhoto &&

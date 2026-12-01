@@ -71,7 +71,7 @@ const ImageCropper = ({
       className="w-full h-fullfixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-[9999] p-4"
       style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0 }}
     >
-      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+      <div className="bg-base-100 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
           <h3 className="text-lg font-semibold">Crop Image (4:3 Ratio)</h3>
@@ -80,17 +80,17 @@ const ImageCropper = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setRotation((prev) => prev - 90)}
-                className="px-3 py-1 text-sm bg-gray-200 hover:bg-gray-300 rounded transition-colors"
+                className="px-3 py-1 text-sm bg-base-300 hover:bg-base-300 rounded transition-colors"
                 title="Rotate Left"
               >
                 ↶
               </button>
-              <span className="text-sm text-gray-600 min-w-[3rem] text-center">
+              <span className="text-sm text-base-content/70 min-w-[3rem] text-center">
                 {rotation}°
               </span>
               <button
                 onClick={() => setRotation((prev) => prev + 90)}
-                className="px-3 py-1 text-sm bg-gray-200 hover:bg-gray-300 rounded transition-colors"
+                className="px-3 py-1 text-sm bg-base-300 hover:bg-base-300 rounded transition-colors"
                 title="Rotate Right"
               >
                 ↷
@@ -99,20 +99,20 @@ const ImageCropper = ({
 
             <button
               onClick={handleReset}
-              className="px-3 py-1 text-sm bg-gray-200 hover:bg-gray-300 rounded transition-colors"
+              className="px-3 py-1 text-sm bg-base-300 hover:bg-base-300 rounded transition-colors"
             >
               Reset
             </button>
             <button
               onClick={onCancel}
-              className="px-3 py-1 text-sm bg-gray-200 hover:bg-gray-300 rounded transition-colors"
+              className="px-3 py-1 text-sm bg-base-300 hover:bg-base-300 rounded transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleConfirm}
               disabled={!crop.width || !crop.height}
-              className="px-3 py-1 text-sm bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-3 py-1 text-sm bg-primary hover:bg-primary text-primary-content rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Confirm Crop
             </button>
@@ -120,7 +120,7 @@ const ImageCropper = ({
         </div>
 
         {/* Image Container */}
-        <div className="p-4 flex justify-center bg-gray-100">
+        <div className="p-4 flex justify-center bg-base-200">
           <div className="relative max-w-full max-h-[70vh] overflow-auto">
             <ReactCrop
               crop={crop}
@@ -151,8 +151,8 @@ const ImageCropper = ({
         </div>
 
         {/* Instructions */}
-        <div className="p-4 bg-gray-50 border-t">
-          <div className="text-sm text-gray-600">
+        <div className="p-4 bg-base-200 border-t">
+          <div className="text-sm text-base-content/70">
             <p className="mb-2">
               <strong>Instructions:</strong>
             </p>

@@ -1,33 +1,19 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "My Trip Maps",
-    short_name: "TripMaps",
-    description: "Transform photos into interactive travel maps",
+    short_name: "Trip Maps",
+    description: "Turn your travel photos into interactive maps you can share.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#3B82F6",
-    orientation: "portrait-primary",
+    background_color: "#fbfaf7",
+    theme_color: "#0f766e",
     icons: [
-      {
-        src: "/favicon.ico",
-        sizes: "any",
-        type: "image/x-icon",
-      },
-      {
-        src: "/tripmap.webp",
-        sizes: "192x192",
-        type: "image/webp",
-      },
-      {
-        src: "/tripmap.webp",
-        sizes: "512x512",
-        type: "image/webp",
-      },
+      { src: "/favicon.ico", sizes: "any", type: "image/x-icon" },
+      { src: "/tripmap.webp", sizes: "any", type: "image/webp", purpose: "any" },
     ],
-    categories: ["travel", "lifestyle", "productivity"],
+    categories: ["travel", "lifestyle", "photo"],
     lang: "en",
     scope: "/",
   };

@@ -13,13 +13,9 @@ import {
   Award,
 } from "lucide-react";
 import Statistics from "@/components/homepage/statistics";
-import { generateMetadata } from "@/lib/seo";
+import { generateMetadata, seoConfigs } from "@/lib/seo";
 
-export const metadata: Metadata = generateMetadata({
-  title: "About My Trip Maps - Your Travel Companion",
-  description:
-    "Learn more about My Trip Maps - the platform that connects travelers worldwide through shared experiences and community-curated maps.",
-});
+export const metadata: Metadata = generateMetadata(seoConfigs.about);
 
 export default function AboutPage() {
   return (

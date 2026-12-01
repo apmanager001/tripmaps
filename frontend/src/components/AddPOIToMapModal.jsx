@@ -135,7 +135,7 @@ const AddPOIToMapModal = ({ isOpen, onClose, mapId, mapName }) => {
         <div className="flex items-center justify-between mb-6 flex-shrink-0">
           <div>
             <h3 className="font-bold text-lg text-primary">Add POI to Map</h3>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-base-content/70">
               Search and add public POIs to "{mapName}"
             </p>
           </div>
@@ -153,7 +153,7 @@ const AddPOIToMapModal = ({ isOpen, onClose, mapId, mapName }) => {
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Search
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"
+                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50"
                 size={20}
               />
               <input
@@ -206,12 +206,12 @@ const AddPOIToMapModal = ({ isOpen, onClose, mapId, mapName }) => {
           {isSearching ? (
             <div className="flex items-center justify-center py-8">
               <div className="loading loading-spinner loading-md"></div>
-              <span className="ml-2 text-neutral-600">Searching...</span>
+              <span className="ml-2 text-base-content/70">Searching...</span>
             </div>
           ) : searchQuery.trim() && searchResults.length === 0 ? (
             <div className="text-center py-8">
-              <MapPin className="mx-auto text-neutral-400 mb-2" size={48} />
-              <p className="text-neutral-600">
+              <MapPin className="mx-auto text-base-content/50 mb-2" size={48} />
+              <p className="text-base-content/70">
                 No public POIs found matching "{searchQuery}"
               </p>
             </div>
@@ -267,8 +267,8 @@ const AddPOIToMapModal = ({ isOpen, onClose, mapId, mapName }) => {
             </div>
           ) : (
             <div className="text-center py-8">
-              <MapPin className="mx-auto text-neutral-400 mb-2" size={48} />
-              <p className="text-neutral-600">
+              <MapPin className="mx-auto text-base-content/50 mb-2" size={48} />
+              <p className="text-base-content/70">
                 Search for public POIs to add to your map
               </p>
             </div>

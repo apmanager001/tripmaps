@@ -125,7 +125,7 @@ const AddPOI = () => {
           <h2 className="text-3xl sm:text-4xl font-bold text-primary mb-2">
             Manage Points of Interest
           </h2>
-          <p className="text-neutral-600">
+          <p className="text-base-content/70">
             Create, organize, and manage your travel locations
           </p>
         </div>
@@ -145,7 +145,7 @@ const AddPOI = () => {
               </div>
               <div>
                 <h3 className="text-2xl font-bold text-primary">Your POIs</h3>
-                <p className="text-neutral-600">
+                <p className="text-base-content/70">
                   {debouncedSearchQuery.trim()
                     ? `${userPOIs.length} of ${totalPOIs} locations`
                     : `Page ${currentPage} of ${totalPages} • ${totalPOIs} total locations`}
@@ -168,7 +168,7 @@ const AddPOI = () => {
               />
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <svg
-                  className="h-5 w-5 text-neutral-400"
+                  className="h-5 w-5 text-base-content/50"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -188,10 +188,10 @@ const AddPOI = () => {
                   className="absolute inset-y-0 right-0 pr-3 flex items-center group"
                   aria-label="Clear search query"
                 >
-                  <div className="p-1.5 rounded-full bg-neutral-200 hover:bg-neutral-300 transition-colors duration-200 group-hover:scale-110">
+                  <div className="p-1.5 rounded-full bg-base-300 hover:bg-base-300 transition-colors duration-200 group-hover:scale-110">
                     <X
                       size={14}
-                      className="text-neutral-600 hover:text-neutral-800 transition-colors"
+                      className="text-base-content/70 hover:text-base-content transition-colors"
                     />
                   </div>
                 </button>
@@ -201,21 +201,21 @@ const AddPOI = () => {
 
           {/* POIs Grid */}
           {totalPOIs === 0 ? (
-            <div className="text-center py-12 text-neutral-500">
+            <div className="text-center py-12 text-base-content/60">
               <div className="p-4 bg-base-300 rounded-full w-20 h-20 mx-auto mb-6 flex items-center justify-center">
                 <MapPin className="w-10 h-10 opacity-50" />
               </div>
               <h4 className="text-xl font-semibold mb-2">No POIs Yet</h4>
-              <p className="text-neutral-600 mb-4">
+              <p className="text-base-content/70 mb-4">
                 Start adding some locations above to see them here!
               </p>
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-base-content/60">
                 Use the "Create New POI" dropdown above to add your first
                 location!
               </p>
             </div>
           ) : userPOIs.length === 0 ? (
-            <div className="text-center py-12 text-neutral-500">
+            <div className="text-center py-12 text-base-content/60">
               <div className="p-4 bg-base-300 rounded-full w-20 h-20 mx-auto mb-6 flex items-center justify-center">
                 <svg
                   className="w-10 h-10 opacity-50"
@@ -232,7 +232,7 @@ const AddPOI = () => {
                 </svg>
               </div>
               <h4 className="text-xl font-semibold mb-2">No Results Found</h4>
-              <p className="text-neutral-600 mb-4">
+              <p className="text-base-content/70 mb-4">
                 No POIs found matching "{debouncedSearchQuery}"
               </p>
               <button

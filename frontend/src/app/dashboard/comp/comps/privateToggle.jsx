@@ -41,7 +41,7 @@ export default function PrivateToggle({ isPrivate, id, onToggle }) {
         className="toggle toggle-primary"
       />
       {isToggling && <div className="loading loading-spinner loading-xs"></div>}
-      <span className="text-xs text-gray-600">
+      <span className="text-xs text-base-content/70">
         {isPrivate ? "Private" : "Public"}
       </span>
     </div>

@@ -1,102 +1,103 @@
-// UploadWizard.jsx
 "use client";
 import { useState } from "react";
-
+import { PlayCircle, X } from "lucide-react";
 import ProgressBar from "./progressBar";
 import UploadStepPhotos from "./UploadStepPhotos";
 import UploadStepOrganizePOIs from "./UploadStepOrganizePOIs";
-// import UploadStepPOIInfo from "./UploadStepPOIInfo";
 import UploadStepMapSummary from "./UploadStepMapSummary";
 
+/**
+ * Create-map wizard.
+ *  1. Photos  – add photos, read GPS + date from EXIF
+ *  2. Places  – photos are auto-grouped into places; edit names, dates, tags, covers
+ *  3. Publish – name the map, choose privacy, upload
+ *
+ * Shared state:
+ *  photos: [{ id, file, previewUrl, lat, lng, dateVisited }]
+ *  places: [{ id, name, description, dateVisited, tags, photoIds, primaryId, coordinates }]
+ */
 const UploadWizard = () => {
-  const [step, setStep] = useState(1); // 1: Upload, 2: Organize, 3: Edit, 4: Summary
-  const [allPhotos, setAllPhotos] = useState([]); // All uploaded photos
-  const [poiArray, setPoiArray] = useState([]); // [{ name, description, tags, photos: [] }]
+  const [step, setStep] = useState(1);
+  const [photos, setPhotos] = useState([]);
+  const [places, setPlaces] = useState([]);
+  const [grouped, setGrouped] = useState(false);
   const [mapName, setMapName] = useState("");
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(false);
 
-  const handleSubmit = async () => {
-    // TODO: Implement actual save logic (API call)
+  const reset = () => {
+    photos.forEach((p) => p.previewUrl && URL.revokeObjectURL(p.previewUrl));
     setStep(1);
-    setAllPhotos([]);
-    setPoiArray([]);
+    setPhotos([]);
+    setPlaces([]);
+    setGrouped(false);
     setMapName("");
+    setIsPrivate(false);
   };
-  return (
-    <div className="flex flex-col items-center my-4">
-      <ProgressBar step={step} total={3} />
-      {/* Tutorial button using DaisyUI modal toggle */}
-      <div className="flex justify-end items-end mb-2 w-full mr-2">
-        <label
-          htmlFor="tutorial-modal"
-          className="btn btn-ghost btn-sm"
-          role="button"
-          aria-label="Watch upload tutorial"
-        >
-          Watch tutorial
-        </label>
-      </div>
 
-      {/* DaisyUI modal toggle (no local state) */}
-      <input type="checkbox" id="tutorial-modal" className="modal-toggle" />
-      <div className="modal">
-        <div className="modal-box max-w-3xl">
-          <div className="flex justify-end">
-            <label
-              htmlFor="tutorial-modal"
-              className="btn btn-ghost btn-sm"
-              aria-label="Close tutorial"
-            >
-              Close
-            </label>
-          </div>
-          <div className="mt-2">
-            <video
-              src="/tutorial.mp4"
-              controls
-              className="w-full h-auto max-h-[700px] rounded"
-            />
-          </div>
-          <div className="modal-action">
-            <label htmlFor="tutorial-modal" className="btn">
-              Done
-            </label>
-          </div>
-        </div>
+  const go = (n) => {
+    setStep(n);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  return (
+    <div className="p-4 md:p-6">
+      <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+        <ProgressBar step={step} onStepClick={(n) => n < step && go(n)} />
+        <button
+          onClick={() => setShowTutorial(true)}
+          className="btn btn-sm btn-ghost gap-1.5 md:ml-auto shrink-0 self-start md:self-auto"
+        >
+          <PlayCircle size={16} /> Watch tutorial
+        </button>
       </div>
 
       {step === 1 && (
         <UploadStepPhotos
-          allPhotos={allPhotos}
-          setAllPhotos={setAllPhotos}
-          onNext={() => setStep(2)}
+          allPhotos={photos}
+          setAllPhotos={setPhotos}
+          onNext={() => go(2)}
+          onPhotosChanged={() => setGrouped(false)}
         />
       )}
       {step === 2 && (
         <UploadStepOrganizePOIs
-          allPhotos={allPhotos}
-          setAllPhotos={setAllPhotos}
-          poiArray={poiArray}
-          setPoiArray={setPoiArray}
-          onBack={() => setStep(1)}
-          onNext={() => setStep(3)}
+          photos={photos}
+          setPhotos={setPhotos}
+          places={places}
+          setPlaces={setPlaces}
+          grouped={grouped}
+          setGrouped={setGrouped}
+          onBack={() => go(1)}
+          onNext={() => go(3)}
         />
       )}
-      {/* {step === 3 && (
-        <UploadStepPOIInfo
-          poiArray={poiArray}
-          setPoiArray={setPoiArray}
-          onBack={() => setStep(2)}
-          onNext={() => setStep(4)}
-        />
-      )} */}
       {step === 3 && (
         <UploadStepMapSummary
-          poiArray={poiArray}
+          photos={photos}
+          places={places}
           mapName={mapName}
           setMapName={setMapName}
-          onBack={() => setStep(2)}
-          onSubmit={handleSubmit}
+          isPrivate={isPrivate}
+          setIsPrivate={setIsPrivate}
+          onBack={() => go(2)}
+          onReset={reset}
         />
+      )}
+
+      {showTutorial && (
+        <div className="modal modal-open" role="dialog" aria-modal="true" aria-label="Upload tutorial">
+          <div className="modal-box max-w-3xl">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold">How to create a map</h3>
+              <button className="btn btn-sm btn-circle btn-ghost" onClick={() => setShowTutorial(false)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+            <video src="/tutorial.mp4" controls autoPlay className="w-full rounded-xl" />
+          </div>
+          <button className="modal-backdrop" onClick={() => setShowTutorial(false)} aria-label="Close" />
+        </div>
       )}
     </div>
   );

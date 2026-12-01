@@ -122,17 +122,17 @@ const PhotoUpload = ({
 
   const handleDragOver = (e) => {
     e.preventDefault();
-    e.currentTarget.classList.add("border-blue-500", "bg-blue-50");
+    e.currentTarget.classList.add("border-primary", "bg-info/10");
   };
 
   const handleDragLeave = (e) => {
     e.preventDefault();
-    e.currentTarget.classList.remove("border-blue-500", "bg-blue-50");
+    e.currentTarget.classList.remove("border-primary", "bg-info/10");
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
-    e.currentTarget.classList.remove("border-blue-500", "bg-blue-50");
+    e.currentTarget.classList.remove("border-primary", "bg-info/10");
 
     const files = e.dataTransfer.files;
     if (files.length > 0) {
@@ -155,10 +155,10 @@ const PhotoUpload = ({
     <div className="space-y-4">
       {/* File Upload Area */}
       <div
-        className={`border-2 border-dashed border-gray-300 rounded-lg p-6 text-center transition-colors ${
+        className={`border-2 border-dashed border-base-300 rounded-lg p-6 text-center transition-colors ${
           selectedFile
-            ? "border-green-500 bg-green-50"
-            : "hover:border-gray-400"
+            ? "border-success bg-success/10"
+            : "hover:border-base-content/30"
         }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -166,19 +166,19 @@ const PhotoUpload = ({
       >
         {!selectedFile ? (
           <div className="space-y-3">
-            <Upload className="mx-auto h-12 w-12 text-gray-400" />
+            <Upload className="mx-auto h-12 w-12 text-base-content/50" />
             <div>
-              <p className="text-lg font-medium text-gray-900">
+              <p className="text-lg font-medium text-base-content">
                 Upload a photo
               </p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-base-content/60">
                 Drag and drop an image here, or click to select
               </p>
             </div>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-primary-content bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
             >
               <ImageIcon className="mr-2 h-4 w-4" />
               Choose Image
@@ -190,7 +190,7 @@ const PhotoUpload = ({
               onChange={handleFileSelect}
               className="hidden"
             />
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-base-content/50">
               Maximum file size: 2MB. Supported formats: JPEG, PNG, WebP, GIF
             </p>
           </div>
@@ -211,23 +211,23 @@ const PhotoUpload = ({
                     fileInputRef.current.value = "";
                   }
                 }}
-                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                className="absolute -top-2 -right-2 bg-error text-error-content rounded-full p-1 hover:bg-error"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-2">
-              <p className="text-sm font-medium text-gray-900">
+              <p className="text-sm font-medium text-base-content">
                 {selectedFile.name}
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-base-content/60">
                 {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
               </p>
             </div>
             <div className="flex gap-2 justify-center">
               <button
                 onClick={() => setShowCropper(true)}
-                className="inline-flex items-center px-3 py-1 text-sm border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                className="inline-flex items-center px-3 py-1 text-sm border border-base-300 rounded-md text-base-content/80 bg-base-100 hover:bg-base-200"
               >
                 <Crop className="mr-1 h-4 w-4" />
                 Crop Image
@@ -235,7 +235,7 @@ const PhotoUpload = ({
               <button
                 onClick={handleUpload}
                 disabled={isUploading || !cropData}
-                className="inline-flex items-center px-3 py-1 text-sm border border-transparent rounded-md text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center px-3 py-1 text-sm border border-transparent rounded-md text-primary-content bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isUploading ? "Uploading..." : "Upload Photo"}
               </button>
@@ -246,10 +246,10 @@ const PhotoUpload = ({
 
       {/* Crop Status */}
       {cropData && (
-        <div className="bg-green-50 border border-green-200 rounded-md p-3">
+        <div className="bg-success/10 border border-success/30 rounded-md p-3">
           <div className="flex items-center">
-            <Crop className="h-4 w-4 text-green-600 mr-2" />
-            <span className="text-sm text-green-800">
+            <Crop className="h-4 w-4 text-success mr-2" />
+            <span className="text-sm text-success">
               Image cropped successfully! Ready to upload.
             </span>
           </div>

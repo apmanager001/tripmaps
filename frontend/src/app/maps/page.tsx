@@ -1,25 +1,16 @@
 import type { Metadata } from "next";
-import { generateMetadata as generateSEOMetadata } from "@/lib/seo";
+import { generateMetadata as generateSEOMetadata, seoConfigs } from "@/lib/seo";
+import { Suspense } from "react";
 import ExploreMapsBrowser from "./comp/exploreMapsBrowser";
 
 // Generate metadata for the maps page
-export const metadata: Metadata = generateSEOMetadata({
-  title: "Explore Travel Maps - My Trip Maps",
-  description:
-    "Discover amazing travel maps created by our community. Explore destinations, get inspired by other travelers, and find your next adventure.",
-  keywords: [
-    "travel maps",
-    "explore maps",
-    "travel inspiration",
-    "destinations",
-    "travel community",
-    "interactive maps",
-    "travel stories",
-    "adventure planning",
-  ],
-  url: "/maps",
-});
+export const metadata: Metadata = generateSEOMetadata(seoConfigs.maps);
 
 export default function MapsPage() {
-  return <ExploreMapsBrowser />;
+  // Suspense: the browser reads ?q= from the URL (used by the site search box in Google results)
+  return (
+    <Suspense>
+      <ExploreMapsBrowser />
+    </Suspense>
+  );
 }

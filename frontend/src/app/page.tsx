@@ -5,6 +5,7 @@ import About from "@/components/homepage/about";
 import PopularMaps from "@/components/homepage/popularMaps";
 import PopularLocations from "@/components/homepage/popularLocations";
 import TopUsers from "@/components/homepage/topUsers";
+import NewsletterCTA from "@/components/homepage/newsletterCTA";
 import { generateMetadata, seoConfigs } from "@/lib/seo";
 
 export const metadata: Metadata = generateMetadata(seoConfigs.home);
@@ -17,6 +18,7 @@ export default function Home() {
       <PopularMaps />
       <PopularLocations />
       <TopUsers />
+      <NewsletterCTA />
       {/* <Statistics /> */}
     </>
   );

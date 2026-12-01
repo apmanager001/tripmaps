@@ -1,37 +1,53 @@
 import type { Metadata } from "next";
 import Profile from "../comp/profile";
-import { generateProfileMetadata } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { generateProfileMetadata, personLd, breadcrumbLd } from "@/lib/seo";
 
 interface ProfilePageProps {
   params: Promise<{ id: string }>;
 }
 
-// Generate metadata for the profile page
-export async function generateMetadata({
-  params,
-}: ProfilePageProps): Promise<Metadata> {
-  const resolvedParams = await params;
+async function getProfile(username: string) {
   try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND}/profile/${resolvedParams.id}`,
-      { next: { revalidate: 3600 } } // Cache for 1 hour
-    );
-
-    if (res.ok) {
-      const data = await res.json();
-      if (data.success && data.data?.user) {
-        return generateProfileMetadata(resolvedParams.id, data.data.user);
-      }
-    }
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}/profile/${encodeURIComponent(username)}`, {
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data?.success && data.data?.user ? data.data.user : null;
   } catch (error) {
-    console.error("Error fetching profile data for SEO:", error);
+    console.error("Error fetching profile for SEO:", error);
+    return null;
   }
+}
 
-  // Fallback metadata if user data can't be fetched
-  return generateProfileMetadata(resolvedParams.id);
+export async function generateMetadata({ params }: ProfilePageProps): Promise<Metadata> {
+  const { id } = await params;
+  const username = decodeURIComponent(id);
+  const user = await getProfile(username);
+  if (!user) {
+    return { ...generateProfileMetadata(username), robots: { index: false, follow: true } };
+  }
+  return generateProfileMetadata(user.username, user);
 }
 
 export default async function ProfilePage({ params }: ProfilePageProps) {
-  const resolvedParams = await params;
-  return <Profile id={resolvedParams.id} />;
+  const { id } = await params;
+  const user = await getProfile(decodeURIComponent(id));
+  return (
+    <>
+      {user && (
+        <JsonLd
+          data={[
+            personLd(user),
+            breadcrumbLd([
+              { name: "Explore", url: "/maps" },
+              { name: user.username, url: `/profile/${encodeURIComponent(user.username)}` },
+            ]),
+          ]}
+        />
+      )}
+      <Profile id={id} />
+    </>
+  );
 }

@@ -114,7 +114,7 @@ const getPOI = async (req, res) => {
     const { id } = req.params;
 
     const poi = await POI.findById(id)
-      .populate("user_id", "username email")
+      .populate("user_id", "username")
       .populate("map_id", "mapName user_id")
       .populate("photos"); // Use the virtual field to populate photos
 
@@ -437,17 +437,26 @@ const searchPOIsByLocation = async (req, res) => {
     })
       .populate("user_id", "username")
       .populate("map_id", "mapName isPrivate user_id")
+      .populate("photos")
       .skip(skip)
       .limit(limit)
-      .sort({ createdAt: -1 });
+      .sort({ created_at: -1 });
 
-    // Filter out POIs from private maps and add likes count
-    const filteredPOIs = pois.filter((poi) => !poi.map_id.isPrivate);
+    // Only POIs that belong to a public map and aren't private themselves
+    const filteredPOIs = pois.filter(
+      (poi) => poi.map_id && !poi.map_id.isPrivate && !poi.isPrivate
+    );
 
-    const poisWithLikesCount = filteredPOIs.map((poi) => ({
-      ...poi.toObject(),
-      likesCount: poi.likes ? poi.likes.length : 0,
-    }));
+    const poisWithLikesCount = await Promise.all(
+      filteredPOIs.map(async (poi) => ({
+        ...poi.toObject(),
+        photos:
+          poi.photos && Array.isArray(poi.photos)
+            ? await generatePresignedUrlsForPhotos(poi.photos)
+            : [],
+        likesCount: poi.likes ? poi.likes.length : 0,
+      }))
+    );
 
     const total = await POI.countDocuments({
       lat: {
@@ -1086,7 +1095,7 @@ const getPopularLocations = async (req, res) => {
     const populatedPOIs = await POI.populate(popularPOIs, [
       {
         path: "map.user_id",
-        select: "username email",
+        select: "username",
       },
     ]);
 

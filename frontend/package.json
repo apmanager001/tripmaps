@@ -35,5 +35,9 @@
     "eslint-config-next": "^16.0.8",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "description": "",
+  "main": "test-admin-email.js",
+  "author": "",
+  "license": "ISC"
 }

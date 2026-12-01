@@ -1,4 +1,5 @@
 const Map = require("../model/tripMaps");
+const Map_ = globalThis.Map; // native Map (the name `Map` is the mongoose model here)
 const POI = require("../model/poi");
 const Bookmark = require("../model/bookmark");
 const MapComment = require("../model/mapComment");
@@ -113,7 +114,7 @@ const createMap = async (req, res) => {
     // Populate user info
     const populatedMap = await Map.findById(savedMap._id).populate(
       "user_id",
-      "username email"
+      "username"
     );
 
     res.status(201).json({
@@ -138,7 +139,7 @@ const getMap = async (req, res) => {
     // Get map
     const map = await Map.findById(id).populate(
       "user_id",
-      "username email bio"
+      "username bio"
     );
 
     if (!map) {
@@ -220,7 +221,11 @@ const getMap = async (req, res) => {
     }
 
     // Increment view count if not the owner
-    if (!userId || map.user_id._id.toString() !== userId.toString()) {
+    // (?preview=1 is used by link previews, embeds' metadata and SEO fetches – not a real view)
+    if (
+      req.query.preview !== "1" &&
+      (!userId || map.user_id._id.toString() !== userId.toString())
+    ) {
       await Map.findByIdAndUpdate(id, { $inc: { views: 1 } });
     }
 
@@ -296,7 +301,7 @@ const getUserMaps = async (req, res) => {
     }
 
     const maps = await Map.find(query)
-      .populate("user_id", "username email")
+      .populate("user_id", "username")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
@@ -417,7 +422,7 @@ const updateMap = async (req, res) => {
     const updatedMap = await Map.findByIdAndUpdate(id, updateData, {
       new: true,
       runValidators: true,
-    }).populate("user_id", "username email");
+    }).populate("user_id", "username");
 
     res.json({
       success: true,
@@ -562,7 +567,7 @@ const toggleMapPrivacy = async (req, res) => {
       id,
       { isPrivate: !map.isPrivate },
       { new: true }
-    ).populate("user_id", "username email");
+    ).populate("user_id", "username");
 
     res.json({
       success: true,
@@ -598,7 +603,7 @@ const searchMaps = async (req, res) => {
       mapName: searchRegex,
       isPrivate: false,
     })
-      .populate("user_id", "username email")
+      .populate("user_id", "username")
       .skip(skip)
       .limit(limit)
       .sort({ createdAt: -1 });
@@ -656,7 +661,7 @@ const getPopularMaps = async (req, res) => {
 
     // Fetch public maps sorted by likes (descending) and limit to 6
     const popularMaps = await Map.find({ isPrivate: false })
-      .populate("user_id", "username email")
+      .populate("user_id", "username")
       .sort({ likes: -1 })
       .limit(6);
 
@@ -806,8 +811,115 @@ const toggleMapLike = async (req, res) => {
   }
 };
 
+
+// Search public maps that have places inside a map viewport (bounding box)
+// GET /maps/search/area?minLat=&maxLat=&minLng=&maxLng=&limit=
+const searchMapsByArea = async (req, res) => {
+  try {
+    const minLat = parseFloat(req.query.minLat);
+    const maxLat = parseFloat(req.query.maxLat);
+    let minLng = parseFloat(req.query.minLng);
+    let maxLng = parseFloat(req.query.maxLng);
+    const limit = Math.min(parseInt(req.query.limit) || 24, 60);
+
+    if ([minLat, maxLat, minLng, maxLng].some((n) => Number.isNaN(n))) {
+      return res.status(400).json({
+        success: false,
+        message: "minLat, maxLat, minLng and maxLng are required",
+      });
+    }
+
+    // Normalise longitudes (MapLibre can report values beyond ±180 when panned around the globe)
+    const wrap = (lng) => ((((lng + 180) % 360) + 360) % 360) - 180;
+    const spansWorld = maxLng - minLng >= 360;
+    minLng = wrap(minLng);
+    maxLng = wrap(maxLng);
+
+    const latQuery = { $gte: Math.max(minLat, -90), $lte: Math.min(maxLat, 90) };
+    let lngQuery;
+    if (spansWorld) lngQuery = {};
+    else if (minLng <= maxLng) lngQuery = { lng: { $gte: minLng, $lte: maxLng } };
+    else lngQuery = { $or: [{ lng: { $gte: minLng } }, { lng: { $lte: maxLng } }] }; // crosses the antimeridian
+
+    const publicMapIds = await Map.find({ isPrivate: false }).distinct("_id");
+
+    const pois = await POI.find({
+      lat: latQuery,
+      ...lngQuery,
+      isPrivate: { $ne: true },
+      map_id: { $in: publicMapIds },
+    })
+      .select("_id lat lng locationName map_id date_visited")
+      .limit(2000)
+      .lean();
+
+    // Group by map and rank maps by how many of their places are in view
+    const counts = new Map_();
+    for (const p of pois) {
+      const id = p.map_id.toString();
+      counts.set(id, (counts.get(id) || 0) + 1);
+    }
+    const rankedIds = [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, limit)
+      .map(([id]) => id);
+
+    const maps = await Map.find({ _id: { $in: rankedIds } }).populate("user_id", "username");
+    const byId = Object.fromEntries(maps.map((m) => [m._id.toString(), m]));
+
+    const results = await Promise.all(
+      rankedIds
+        .filter((id) => byId[id])
+        .map(async (id) => {
+          const map = byId[id];
+          const [totalPOICount, coverPOIs] = await Promise.all([
+            POI.countDocuments({ map_id: id }),
+            POI.find({ map_id: id })
+              .populate({ path: "photos", options: { sort: { isPrimary: -1, created_at: 1 } } })
+              .limit(4),
+          ]);
+          const poisWithUrls = await Promise.all(
+            coverPOIs.map(async (poi) => ({
+              ...poi.toObject(),
+              photos: poi.photos?.length ? await generatePresignedUrlsForPhotos(poi.photos) : [],
+            }))
+          );
+          return {
+            ...map.toObject(),
+            pois: poisWithUrls,
+            totalPOICount,
+            placesInView: counts.get(id),
+          };
+        })
+    );
+
+    // Lightweight pins for the map (only places from the returned maps)
+    const keep = new Set(rankedIds);
+    const pins = pois
+      .filter((p) => keep.has(p.map_id.toString()))
+      .slice(0, 500)
+      .map((p) => ({
+        _id: p._id,
+        lat: p.lat,
+        lng: p.lng,
+        locationName: p.locationName,
+        map_id: p.map_id,
+        date_visited: p.date_visited,
+      }));
+
+    res.json({
+      success: true,
+      data: { maps: results, pins, totalPlaces: pois.length },
+    });
+  } catch (error) {
+    console.error("Error searching maps by area:", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
 module.exports = {
   createMap,
+  searchMapsByArea,
   getMap,
   getUserMaps,
   updateMap,

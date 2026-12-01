@@ -63,8 +63,8 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br  p-4">
-      <div className="max-w-md w-full bg-base-300 rounded-2xl shadow-xl border border-base-content/15 p-8">
+    <div className="min-h-screen flex items-center justify-center bg-base-200 bg-topo p-4">
+      <div className="max-w-md w-full bg-base-100 rounded-3xl shadow-xl border border-base-300 p-8 md:p-10">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold mb-2">
             Reset Password
@@ -83,7 +83,7 @@ export default function ResetPasswordPage() {
             <input
               id="password"
               type="password"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="w-full px-3 py-2 border border-base-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               placeholder="Enter your new password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -101,7 +101,7 @@ export default function ResetPasswordPage() {
             <input
               id="confirmPassword"
               type="password"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="w-full px-3 py-2 border border-base-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               placeholder="Confirm your new password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}

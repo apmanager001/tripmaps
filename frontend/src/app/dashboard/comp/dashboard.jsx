@@ -18,6 +18,8 @@ import MyMaps from "./mymap";
 import AddMaps from "./addMap";
 import AddPOI from "./addPOI";
 import Alert from "./alerts";
+import Wishlist from "./wishlist";
+import YearInReview from "./yearInReview";
 import Search from "./search";
 import SettingsPage from "./settings";
 import Admin from "./admin";
@@ -29,6 +31,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import AddMapPOIS from "./addMapPOIS";
 import LimitAlert from "./comps/limitAlert";
 import { performLogout } from "@/lib/performLogout";
+import { getDashboardTabs } from "@/lib/navigation";
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState("My Profile");
@@ -155,19 +158,12 @@ const Dashboard = () => {
     window.history.pushState({}, "", url);
   };
 
-  const tabs = [
-    { name: "My Profile", icon: <User size={20} />, hover: 'View your Dashboard' },
-    { name: "Create Map", icon: <LocateFixed size={20} />, hover: 'Create a new Map' },
-    // { name: "POIs", icon: <LocateFixed size={20} /> },
-    // { name: "Add Map", icon: <MapPinned size={20} /> },
-    { name: "Search", icon: <Searched size={20} />, hover: 'Search for Maps' },
-    { name: "Alerts", icon: <Bell size={20} />, hover: 'View your Alerts' },
-    { name: "Settings", icon: <Settings size={20} />, hover: 'Manage your Settings' },
-    // Admin tab - only show if user has admin role
-    ...(user?.role === "admin"
-      ? [{ name: "Admin", icon: <Shield size={20} />, hover: 'Admin Dashboard' }]
-      : []),
-  ];
+  const tabs = getDashboardTabs(user).map((t) => ({
+    name: t.value,
+    label: t.label,
+    icon: <t.icon size={20} />,
+  }));
+  const activeLabel = tabs.find((t) => t.name === activeTab)?.label || activeTab;
 
   const renderContent = () => {
     switch (activeTab) {
@@ -177,6 +173,10 @@ const Dashboard = () => {
         return <UploadWizard />;
       case "Alerts":
         return <Alert />;
+      case "Wishlist":
+        return <Wishlist />;
+      case "Year in Review":
+        return <YearInReview />;
       // case "POIs":
       //   return <AddPOI />;
       // case "Add Map":
@@ -202,118 +202,88 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="flex w-full min-h-screen bg-gradient-to-br from-base-200 via-base-100 to-base-200 mb-16 md:mb-0">
-      {/* Enhanced Desktop Sidebar */}
-      <div
-        className={`bg-base-100/80 backdrop-blur-sm border-r border-base-300 md:transition-all duration-300 ease-in-out md:overflow-hidden 
-        ${collapsed ? "w-20" : "md:w-48"} 
-        hidden md:flex md:flex-col md:items-center md:py-6 md:gap-3 md:shadow-xl`}
+    <div className="flex w-full min-h-screen bg-base-200">
+      {/* Sidebar (desktop) */}
+      <aside
+        className={`hidden md:flex flex-col shrink-0 sticky top-16 h-[calc(100vh-4rem)] bg-base-100 border-r border-base-300 py-4 transition-[width] duration-300 ${
+          collapsed ? "w-[4.5rem]" : "w-56"
+        }`}
       >
-        {/* Enhanced Collapse Toggle */}
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="mb-8 hover:bg-primary/10 hover:text-primary rounded-xl p-3 transition-all duration-200 cursor-pointer group"
-          title="Toggle Sidebar"
-        >
-          <div className="group-hover:scale-110 transition-transform duration-200">
-            {collapsed ? (
-              <ArrowRightToLine size={20} />
-            ) : (
-              <ArrowLeftToLine size={20} />
-            )}
-          </div>
-        </button>
-
-        {/* Navigation Tabs */}
-        <div className="flex flex-col gap-2 w-full px-3">
-          {tabs.map((tab) => (
-            <button
-              key={tab.name}
-              onClick={() => handleTabClick(tab.name)}
-              className={`flex items-center w-full px-4 py-3 text-left rounded-xl transition-all duration-200 cursor-pointer group ${
-                activeTab === tab.name
-                  ? "bg-primary text-primary-content shadow-lg shadow-primary/25 font-semibold"
-                  : "hover:bg-base-200 hover:text-primary hover:shadow-md"
-              }`}
-            >
-              {/* Icon with enhanced styling */}
-              <span
-                className={`mr-3 transition-all duration-200 ${
-                  activeTab === tab.name
-                    ? "text-primary-content"
-                    : "text-base-content group-hover:text-primary"
+        <nav className="flex flex-col gap-1 px-3 flex-1" aria-label="Dashboard">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.name;
+            return (
+              <button
+                key={tab.name}
+                onClick={() => handleTabClick(tab.name)}
+                title={collapsed ? tab.label : undefined}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-3 h-11 px-3 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                  active
+                    ? "bg-primary/10 text-primary"
+                    : "text-base-content/70 hover:bg-base-200 hover:text-base-content"
                 }`}
               >
-                {tab.icon}
-              </span>
-              {/* Labels with smooth fade */}
-              {!collapsed && showLabels && (
-                <span
-                  className={`inline font-medium transition-all duration-200 ${
-                    activeTab === tab.name
-                      ? "text-primary-content"
-                      : "text-base-content"
-                  }`}
-                >
-                  {tab.name}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
+                <span className="shrink-0">{tab.icon}</span>
+                {!collapsed && showLabels && <span className="truncate">{tab.label}</span>}
+              </button>
+            );
+          })}
+        </nav>
 
-        {/* Enhanced Divider */}
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-base-300 to-transparent my-4"></div>
-
-        {/* Enhanced Logout Button */}
-        <div className="w-full px-3">
+        <div className="px-3 pt-3 border-t border-base-300 flex flex-col gap-1">
           <button
             onClick={handleLogout}
             disabled={loggingOut}
-            className={`flex items-center w-full px-4 py-3 text-left rounded-xl transition-all duration-200 cursor-pointer group ${
-              loggingOut
-                ? "opacity-50 cursor-not-allowed bg-base-200"
-                : "hover:bg-error/10 hover:text-error hover:shadow-md"
-            }`}
-            title="Logout"
+            title="Log out"
+            className="flex items-center gap-3 h-11 px-3 rounded-xl text-sm font-medium text-error hover:bg-error/10 transition-colors cursor-pointer disabled:opacity-50"
           >
-            <span className="mr-3 ">
-              {loggingOut ? (
-                <div className="loading loading-spinner loading-xs"></div>
-              ) : (
-                <LogOut
-                  size={20}
-                  className="group-hover:scale-110 transition-transform duration-200"
-                />
-              )}
-            </span>
-            {/* Only show labels when not collapsed */}
-            {!collapsed && showLabels && (
-              <span className="inline font-medium text-error">Logout</span>
+            {loggingOut ? (
+              <span className="loading loading-spinner loading-xs" />
+            ) : (
+              <LogOut size={20} className="shrink-0" />
             )}
+            {!collapsed && showLabels && <span>Log out</span>}
+          </button>
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="flex items-center gap-3 h-11 px-3 rounded-xl text-sm text-base-content/60 hover:bg-base-200 transition-colors cursor-pointer"
+          >
+            {collapsed ? <ArrowRightToLine size={20} /> : <ArrowLeftToLine size={20} />}
+            {!collapsed && showLabels && <span>Collapse</span>}
           </button>
         </div>
-      </div>
+      </aside>
 
-      {/* Enhanced Main Content */}
-      <div className="flex-1 flex flex-col w-full">
-        {/* Content Area with improved styling */}
+      {/* Main */}
+      <div className="flex-1 min-w-0">
+        <LimitAlert />
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-10">
+          <div className="mb-6">
+            <p className="eyebrow mb-1">Dashboard</p>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{activeLabel}</h1>
+          </div>
 
-        <div className="flex-1 flex justify-center md:px-8 md:py-10">
-          <LimitAlert />
-          <div className="w-full max-w-7xl">
-            {/* Content Header */}
-            <div className="m-8 md:m-0 md:mb-8 block">
-              <h1 className="text-3xl font-bold text-primary mb-2">
-                {activeTab}
-              </h1>
-              <div className="w-20 h-1 bg-gradient-to-r from-primary to-accent rounded-full"></div>
+          {/* Mobile tab bar */}
+          <div className="md:hidden -mx-4 px-4 mb-6 overflow-x-auto">
+            <div className="flex gap-2 w-max">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.name}
+                  onClick={() => handleTabClick(tab.name)}
+                  className={`btn btn-sm rounded-full ${
+                    activeTab === tab.name ? "btn-primary" : "btn-ghost border border-base-300 bg-base-100"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
+          </div>
 
-            {/* Content Container */}
-            <div className="md:card bg-base-100 shadow-lg pb-2 md:pb-0">
-              {renderContent()}
-            </div>
+          <div className="bg-base-100 rounded-2xl border border-base-300 shadow-sm">
+            {renderContent()}
           </div>
         </div>
       </div>

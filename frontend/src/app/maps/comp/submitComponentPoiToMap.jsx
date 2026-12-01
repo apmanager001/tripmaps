@@ -93,7 +93,7 @@ const SubmitComponentPoiToMap = ({ poiArray, mapId, onBack, onSubmit }) => {
           {poiArray.map((poi, idx) => (
             <li
               key={idx}
-              className="flex border border-neutral p-2 rounded-lg bg-base-300"
+              className="flex border border-base-300 p-2 rounded-lg bg-base-300"
             >
               <img
                 src={
@@ -106,11 +106,11 @@ const SubmitComponentPoiToMap = ({ poiArray, mapId, onBack, onSubmit }) => {
               />
               <div className="flex-1 ml-2">
                 <div className="font-medium">{poi.name}</div>
-                <div className="text-xs text-neutral-500">
+                <div className="text-xs text-base-content/60">
                   {poi.photos?.length || 0} photo(s), Tags:{" "}
                   {poi.tags?.join(", ")}
                 </div>
-                <div className="text-sm text-neutral-600">
+                <div className="text-sm text-base-content/70">
                   {poi.description}
                 </div>
               </div>
@@ -134,9 +134,9 @@ const SubmitComponentPoiToMap = ({ poiArray, mapId, onBack, onSubmit }) => {
       {showUploadingPopup && (
         <ModalPortal>
           <div className="absolute modal modal-open z-50 flex items-center justify-center bg-black/50 w-screen h-screen">
-            <div className="flex flex-col justify-center items-center modal-box w-96 h-96 max-w-2xl text-center border border-neutral-400">
+            <div className="flex flex-col justify-center items-center modal-box w-96 h-96 max-w-2xl text-center border border-base-content/30">
               <h4 className="font-semibold mb-4">Uploading POIs & Photos</h4>
-              <p className="text-sm text-neutral-400 mb-4">
+              <p className="text-sm text-base-content/50 mb-4">
                 Uploading may take a few moments depending on your connection
                 and the number of photos.
               </p>

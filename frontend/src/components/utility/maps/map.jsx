@@ -235,31 +235,31 @@ const Map = ({
               placeholder="Search for a location..."
               value={searchQuery}
               onChange={handleSearchInput}
-              className="w-full px-4 py-3 pl-12 pr-4 bg-white rounded-lg shadow-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-3 pl-12 pr-4 bg-base-100 rounded-lg shadow-lg border border-base-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
             />
             <Search
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50"
               size={20}
             />
 
             {/* Search Results */}
             {searchResults.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 max-h-60 overflow-y-auto z-20">
+              <div className="absolute top-full left-0 right-0 mt-2 bg-base-100 rounded-lg shadow-lg border border-base-300 max-h-60 overflow-y-auto z-20">
                 {searchResults.map((result, index) => (
                   <button
                     key={index}
                     onClick={() => handleSearchResultClick(result)}
-                    className="w-full px-4 py-3 text-left hover:bg-gray-50 border-b border-gray-100 last:border-b-0 flex items-start gap-3"
+                    className="w-full px-4 py-3 text-left hover:bg-base-200 border-b border-base-300 last:border-b-0 flex items-start gap-3"
                   >
                     <MapPin
                       size={16}
-                      className="text-blue-500 mt-0.5 flex-shrink-0"
+                      className="text-primary mt-0.5 flex-shrink-0"
                     />
                     <div>
-                      <div className="font-medium text-gray-900">
+                      <div className="font-medium text-base-content">
                         {result.name}
                       </div>
-                      <div className="text-sm text-gray-600">
+                      <div className="text-sm text-base-content/70">
                         {result.formatted_address}
                       </div>
                     </div>
@@ -275,10 +275,10 @@ const Map = ({
       {showNavigation && (
         <button
           onClick={getCurrentLocation}
-          className="absolute top-4 right-4 z-10 p-3 bg-white rounded-lg shadow-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+          className="absolute top-4 right-4 z-10 p-3 bg-base-100 rounded-lg shadow-lg border border-base-300 hover:bg-base-200 transition-colors"
           title="Use my current location"
         >
-          <Navigation size={20} className="text-blue-500" />
+          <Navigation size={20} className="text-primary" />
         </button>
       )}
 
@@ -286,18 +286,18 @@ const Map = ({
       {!window.google ? (
         <div
           style={{ height }}
-          className="w-full rounded-xl border border-gray-200 bg-gray-100"
+          className="w-full rounded-xl border border-base-300 bg-base-200"
         >
           <div className="flex items-center justify-center h-full">
             <div className="text-center p-6">
-              <MapPin size={48} className="text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-600 mb-2">
+              <MapPin size={48} className="text-base-content/50 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-base-content/70 mb-2">
                 Google Maps Not Available
               </h3>
-              <p className="text-sm text-gray-500 mb-4">
+              <p className="text-sm text-base-content/60 mb-4">
                 Please configure your Google Maps API key to use the map functionality.
               </p>
-              <div className="text-xs text-gray-400">
+              <div className="text-xs text-base-content/50">
                 Add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to your .env.local file
               </div>
             </div>
@@ -308,13 +308,13 @@ const Map = ({
           <div
             ref={mapRef}
             style={{ height }}
-            className="w-full rounded-xl border border-gray-200"
+            className="w-full rounded-xl border border-base-300"
           />
           {isMapLoading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-50 bg-opacity-75 rounded-xl">
+            <div className="absolute inset-0 flex items-center justify-center bg-base-200 bg-opacity-75 rounded-xl">
               <div className="text-center p-6">
                 <div className="loading loading-spinner loading-lg text-primary mx-auto mb-4"></div>
-                <p className="text-sm text-gray-600">Loading map...</p>
+                <p className="text-sm text-base-content/70">Loading map...</p>
               </div>
             </div>
           )}
@@ -323,10 +323,10 @@ const Map = ({
 
       {/* Loading Indicator */}
       {isSearching && (
-        <div className="absolute top-20 left-4 z-10 bg-white px-3 py-2 rounded-lg shadow-lg border border-gray-200">
+        <div className="absolute top-20 left-4 z-10 bg-base-100 px-3 py-2 rounded-lg shadow-lg border border-base-300">
           <div className="flex items-center gap-2">
             <div className="loading loading-spinner loading-sm"></div>
-            <span className="text-sm text-gray-600">Searching...</span>
+            <span className="text-sm text-base-content/70">Searching...</span>
           </div>
         </div>
       )}

@@ -226,7 +226,7 @@ const UploadComponent = () => {
             <p className="text-lg font-medium text-primary mb-2">
               {isDragOver ? "Drop photos here" : "Drag and drop photos here"}
             </p>
-            <p className="text-sm text-neutral-600 mb-4">
+            <p className="text-sm text-base-content/70 mb-4">
               or click to browse files
             </p>
 
@@ -239,7 +239,7 @@ const UploadComponent = () => {
             </button>
           </div>
 
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-base-content/60">
             Supports GPS-tagged photos for automatic location detection
           </p>
         </div>

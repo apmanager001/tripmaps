@@ -21,22 +21,22 @@ const EditingPoisPage = () => {
   return (
     <div className="min-h-screen bg-base-100">
       {/* Header */}
-      <div className="bg-primary text-primary-content py-8">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center gap-4 mb-4">
+      <div className="bg-base-200 bg-topo border-b border-base-300 py-10 md:py-14">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="flex flex-col items-start gap-3 mb-3">
             <Link
               href="/guide"
-              className="btn btn-ghost btn-sm text-primary-content"
+              className="btn btn-ghost btn-sm -ml-3 text-base-content/70"
             >
               <ArrowLeft size={16} />
               Back to Guide
             </Link>
             <div className="flex items-center gap-3">
-              <Edit size={28} />
-              <h1 className="text-3xl font-bold">Editing POIs</h1>
+              <Edit size={28} className="text-primary shrink-0" />
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Editing POIs</h1>
             </div>
           </div>
-          <p className="text-lg opacity-90">
+          <p className="text-lg text-base-content/70">
             Learn how to edit location names, descriptions, tags, and photos.
           </p>
         </div>
@@ -61,7 +61,7 @@ const EditingPoisPage = () => {
                   <Edit size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Basic Info</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Name, description, and details
                 </p>
               </div>
@@ -70,7 +70,7 @@ const EditingPoisPage = () => {
                   <MapPin size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Location</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   GPS coordinates and position
                 </p>
               </div>
@@ -79,7 +79,7 @@ const EditingPoisPage = () => {
                   <Camera size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Photos</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Add, remove, or reorder images
                 </p>
               </div>
@@ -88,7 +88,7 @@ const EditingPoisPage = () => {
                   <Tag size={24} className="text-primary" />
                 </div>
                 <h4 className="font-semibold mb-2">Tags</h4>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Categories and organization
                 </p>
               </div>
@@ -177,7 +177,7 @@ const EditingPoisPage = () => {
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <h4 className="font-semibold mb-2">Location Name</h4>
-                  <p className="text-sm text-neutral-600 mb-3">
+                  <p className="text-sm text-base-content/70 mb-3">
                     Change the name of your location:
                   </p>
                   <ul className="text-sm space-y-1">
@@ -191,7 +191,7 @@ const EditingPoisPage = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold mb-2">Description</h4>
-                  <p className="text-sm text-neutral-600 mb-3">
+                  <p className="text-sm text-base-content/70 mb-3">
                     Add or edit the location description:
                   </p>
                   <ul className="text-sm space-y-1">

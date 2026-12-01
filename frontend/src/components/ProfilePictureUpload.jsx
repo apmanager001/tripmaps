@@ -271,7 +271,7 @@ const ProfilePictureUpload = ({
       {/* Upload Preview Modal */}
       {preview && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full">
+          <div className="bg-base-100 rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-semibold mb-4">
               Preview Profile Picture
             </h3>

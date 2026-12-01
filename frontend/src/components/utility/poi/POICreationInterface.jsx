@@ -347,7 +347,7 @@ const POICreationInterface = ({
                 <h3 className="text-xl font-semibold text-primary">
                   Create New POI
                 </h3>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-base-content/70">
                   Upload photos or add locations manually
                 </p>
               </div>
@@ -393,7 +393,7 @@ const POICreationInterface = ({
                           <h4 className="text-lg font-semibold text-primary">
                             Map View
                           </h4>
-                          <p className="text-sm text-neutral-600">
+                          <p className="text-sm text-base-content/70">
                             Click to add coordinates or view your POIs
                           </p>
                         </div>
@@ -451,7 +451,7 @@ const POICreationInterface = ({
                         <h4 className="text-lg font-semibold text-primary mb-1">
                           Upload Photos
                         </h4>
-                        <p className="text-sm text-neutral-600">
+                        <p className="text-sm text-base-content/70">
                           Upload GPS-tagged images or drop a pin on the map to
                           add coordinates.
                         </p>
@@ -471,10 +471,10 @@ const POICreationInterface = ({
                           multiple
                         />
                         <div className="mt-3">
-                          <p className="text-sm text-neutral-600">
+                          <p className="text-sm text-base-content/70">
                             Drag and drop images here, or click to browse
                           </p>
-                          <p className="text-xs text-neutral-500 mt-1">
+                          <p className="text-xs text-base-content/60 mt-1">
                             Supports GPS-tagged photos for automatic location
                             detection
                           </p>
@@ -503,7 +503,7 @@ const POICreationInterface = ({
                               successfully!
                             </p>
                           </div>
-                          <p className="text-xs text-neutral-600">
+                          <p className="text-xs text-base-content/70">
                             Check the table below to edit location names, add
                             tags, and crop images
                           </p>
@@ -517,7 +517,7 @@ const POICreationInterface = ({
                         <div className="w-full border-t border-base-300"></div>
                       </div>
                       <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-base-100 px-2 text-neutral-500">
+                        <span className="bg-base-100 px-2 text-base-content/60">
                           Or
                         </span>
                       </div>
@@ -542,7 +542,7 @@ const POICreationInterface = ({
                         <MapPin size={16} />
                         Add Location Manually
                       </button>
-                      <p className="text-xs text-neutral-500 mt-2">
+                      <p className="text-xs text-base-content/60 mt-2">
                         Click on the map to add coordinates manually
                       </p>
                     </div>
@@ -594,7 +594,7 @@ const POICreationInterface = ({
                     </div>
 
                     {poiArray.length === 0 ? (
-                      <div className="text-center py-6 text-neutral-500">
+                      <div className="text-center py-6 text-base-content/60">
                         <MapPin className="w-8 h-8 mx-auto mb-2 opacity-50" />
                         <p className="text-sm">
                           No POIs added yet. Add some locations above!
@@ -627,7 +627,7 @@ const POICreationInterface = ({
                                     <div className="w-12 h-12 bg-base-300 rounded flex items-center justify-center">
                                       <MapPin
                                         size={16}
-                                        className="text-neutral-500"
+                                        className="text-base-content/60"
                                       />
                                     </div>
                                   )}
@@ -647,37 +647,37 @@ const POICreationInterface = ({
                                   />
                                 </td>
                                 <td>
-                                  <div className="text-sm text-neutral-600">
+                                  <div className="text-sm text-base-content/70">
                                     {poi.lat && poi.lng ? (
                                       <div className="space-y-2 py-1">
                                         <div className="flex items-center gap-2">
-                                          <div className="p-1 bg-green-100 rounded">
+                                          <div className="p-1 bg-success/10 rounded">
                                             <MapPinCheckInside
                                               size={10}
-                                              className="text-green-600"
+                                              className="text-success"
                                             />
                                           </div>
                                           <div className="flex flex-col">
-                                            <span className="text-xs text-neutral-500 font-medium">
+                                            <span className="text-xs text-base-content/60 font-medium">
                                               Latitude
                                             </span>
-                                            <span className="font-mono text-xs text-neutral-700">
+                                            <span className="font-mono text-xs text-base-content/80">
                                               {poi.lat.toFixed(6)}
                                             </span>
                                           </div>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                          <div className="p-1 bg-green-100 rounded">
+                                          <div className="p-1 bg-success/10 rounded">
                                             <MapPinCheckInside
                                               size={10}
-                                              className="text-green-600"
+                                              className="text-success"
                                             />
                                           </div>
                                           <div className="flex flex-col">
-                                            <span className="text-xs text-neutral-500 font-medium">
+                                            <span className="text-xs text-base-content/60 font-medium">
                                               Longitude
                                             </span>
-                                            <span className="font-mono text-xs text-neutral-700">
+                                            <span className="font-mono text-xs text-base-content/80">
                                               {poi.lng.toFixed(6)}
                                             </span>
                                           </div>
@@ -685,11 +685,11 @@ const POICreationInterface = ({
                                       </div>
                                     ) : (
                                       <div className="flex flex-col items-center justify-center text-center">
-                                        <div className="p-2 bg-red-50 border border-red-200 rounded-lg mb-2 w-full">
-                                          <span className="text-xs text-red-600 font-medium">
+                                        <div className="p-2 bg-error/10 border border-error/30 rounded-lg mb-2 w-full">
+                                          <span className="text-xs text-error font-medium">
                                             ⚠️ No coordinates
                                           </span>
-                                          <span className="text-xs text-red-500 block mt-1">
+                                          <span className="text-xs text-error block mt-1">
                                             Will not be shown on map
                                           </span>
                                         </div>

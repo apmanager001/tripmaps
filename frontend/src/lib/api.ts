@@ -1100,3 +1100,49 @@ export const legacyApi = {
     return apiRequest<ProfileData>(`/profile/${userId}`);
   },
 };
+
+// ===== Wishlist ("places I want to visit") =====
+export interface WishlistItem {
+  _id: string;
+  note: string;
+  visited: boolean;
+  createdAt: string;
+  poi: POI & { map_id?: { _id: string; mapName?: string } | string; user_id?: { _id: string; username: string } | string };
+}
+
+export const wishlistApi = {
+  list: async (): Promise<ApiResponse<WishlistItem[]>> =>
+    apiRequest<ApiResponse<WishlistItem[]>>("/wishlist"),
+  ids: async (): Promise<ApiResponse<string[]>> =>
+    apiRequest<ApiResponse<string[]>>("/wishlist/ids"),
+  add: async (poiId: string, note = ""): Promise<ApiResponse<unknown>> =>
+    apiRequest<ApiResponse<unknown>>(`/wishlist/${poiId}`, {
+      method: "POST",
+      body: JSON.stringify({ note }),
+    }),
+  update: async (poiId: string, patch: { note?: string; visited?: boolean }): Promise<ApiResponse<unknown>> =>
+    apiRequest<ApiResponse<unknown>>(`/wishlist/${poiId}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }),
+  remove: async (poiId: string): Promise<ApiResponse<unknown>> =>
+    apiRequest<ApiResponse<unknown>>(`/wishlist/${poiId}`, { method: "DELETE" }),
+};
+
+// ===== Area search ("search this area" on the explore map) =====
+export interface AreaBounds {
+  minLat: number;
+  maxLat: number;
+  minLng: number;
+  maxLng: number;
+}
+
+export const areaApi = {
+  searchMaps: async (
+    b: AreaBounds,
+    limit = 24
+  ): Promise<ApiResponse<{ maps: MapData[]; pins: POI[]; totalPlaces: number }>> =>
+    apiRequest<ApiResponse<{ maps: MapData[]; pins: POI[]; totalPlaces: number }>>(
+      `/maps/search/area?minLat=${b.minLat}&maxLat=${b.maxLat}&minLng=${b.minLng}&maxLng=${b.maxLng}&limit=${limit}`
+    ),
+};

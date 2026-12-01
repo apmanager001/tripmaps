@@ -285,7 +285,7 @@ const AddMaps = () => {
           Create A Map
         </h2>
         {mapName && (
-          <p className="text-neutral-600 text-lg">
+          <p className="text-base-content/70 text-lg">
             Creating:{" "}
             <span className="font-semibold text-primary">{mapName}</span>
           </p>
@@ -328,7 +328,7 @@ const AddMaps = () => {
               <h3 className="text-lg font-semibold text-primary">
                 Search For POIs
               </h3>
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm text-base-content/70">
                 Search public POIs or your private ones
               </p>
             </div>
@@ -371,15 +371,15 @@ const AddMaps = () => {
             <div className="bg-base-100 p-4 rounded-lg">
               <h4 className="font-semibold mb-3">Search Results</h4>
               {poiSearchResults.pois.length === 0 ? (
-                <div className="text-center py-6 text-neutral-500">
+                <div className="text-center py-6 text-base-content/60">
                   <div className="p-3 bg-base-300 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
                     <Search size={24} className="opacity-50" />
                   </div>
                   <h4 className="text-lg font-semibold mb-2">No POIs Found</h4>
-                  <p className="text-neutral-600 mb-4">
+                  <p className="text-base-content/70 mb-4">
                     No public POIs or your private POIs match "{poiSearchQuery}"
                   </p>
-                  <p className="text-sm text-neutral-500">
+                  <p className="text-sm text-base-content/60">
                     Try a different search term or upload photos to add new
                     locations
                   </p>

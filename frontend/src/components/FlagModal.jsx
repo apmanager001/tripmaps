@@ -52,7 +52,7 @@ const FlagModal = ({ isOpen, onClose, photoId, photoUrl, locationName }) => {
         </div>
 
         <div className="mb-6">
-          <p className="text-sm text-neutral-content mb-4">
+          <p className="text-sm text-base-content/70 mb-4">
             Help us keep the community safe by reporting inappropriate content.
             Your report will be reviewed by our team.
           </p>
@@ -69,7 +69,7 @@ const FlagModal = ({ isOpen, onClose, photoId, photoUrl, locationName }) => {
                 <p className="font-medium text-sm">
                   Location: {locationName || "Unknown"}
                 </p>
-                <p className="text-xs text-neutral-500">Photo ID: {photoId}</p>
+                <p className="text-xs text-base-content/60">Photo ID: {photoId}</p>
               </div>
             </div>
           </div>
@@ -114,7 +114,7 @@ const FlagModal = ({ isOpen, onClose, photoId, photoUrl, locationName }) => {
               disabled={flagMutation.isPending}
               maxLength={500}
             />
-            <div className="text-xs text-neutral-500 mt-1 text-right">
+            <div className="text-xs text-base-content/60 mt-1 text-right">
               {details.length}/500
             </div>
           </div>

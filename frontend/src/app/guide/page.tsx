@@ -21,7 +21,7 @@ const UserGuidePage = () => {
       description:
         "Learn the basics of creating your first map and account setup",
       icon: <Globe size={24} />,
-      color: "bg-blue-500",
+      color: "bg-primary",
       href: "/guide/gettingStarted",
     },
     {
@@ -79,7 +79,7 @@ const UserGuidePage = () => {
       title: "Mobile Limitations",
       description: "Important information about mobile device limitations",
       icon: <Smartphone size={24} />,
-      color: "bg-red-500",
+      color: "bg-error",
       href: "/guide/mobileLimitations",
     },
   ];
@@ -87,13 +87,13 @@ const UserGuidePage = () => {
   return (
     <div className="min-h-screen bg-base-100">
       {/* Header */}
-      <div className="bg-primary text-primary-content py-12">
+      <div className="bg-base-200 bg-topo border-b border-base-300 py-10 md:py-14">
         <div className="container mx-auto px-4">
           <div className="flex items-center gap-3 mb-4">
-            <BookOpen size={32} />
-            <h1 className="text-4xl font-bold">User Guide</h1>
+            <BookOpen size={32} className="text-primary shrink-0" />
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">User Guide</h1>
           </div>
-          <p className="text-xl opacity-90 max-w-3xl">
+          <p className="text-lg text-base-content/70 max-w-3xl">
             Learn how to create beautiful travel maps, add locations from your
             photos, and share your adventures with friends and family.
           </p>
@@ -145,7 +145,7 @@ const UserGuidePage = () => {
                   <h3 className="text-lg font-semibold text-primary mb-2 group-hover:text-primary-focus transition-colors">
                     {section.title}
                   </h3>
-                  <p className="text-sm text-neutral-600 mb-3">
+                  <p className="text-sm text-base-content/70 mb-3">
                     {section.description}
                   </p>
                   <div className="flex items-center text-primary font-medium text-sm group-hover:translate-x-1 transition-transform duration-200">

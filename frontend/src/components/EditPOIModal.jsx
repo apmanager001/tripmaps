@@ -472,12 +472,12 @@ const EditPOIModal = ({ isOpen, onClose, poi, availableTags = [] }) => {
                 <label htmlFor="editPhotoDate" className="label">
                   <span className="label-text font-semibold">Photo Date</span>
                   {photoDateDisable && editPhotoDate && (
-                    <span className="label-text-alt text-green-600">
+                    <span className="label-text-alt text-success">
                       (Auto-filled from photo)
                     </span>
                   )}
                   {!photoDateDisable && (
-                    <span className="label-text-alt text-blue-600">
+                    <span className="label-text-alt text-primary">
                       (Manual entry)
                     </span>
                   )}
@@ -559,7 +559,7 @@ const EditPOIModal = ({ isOpen, onClose, poi, availableTags = [] }) => {
                       </button>
                     </div>
                     {photo?.isPrimary && (
-                      <div className="absolute top-1 left-1 bg-primary text-white px-1 py-0.5 rounded text-xs">
+                      <div className="absolute top-1 left-1 bg-primary text-primary-content px-1 py-0.5 rounded text-xs">
                         Primary
                       </div>
                     )}

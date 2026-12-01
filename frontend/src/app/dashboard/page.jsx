@@ -1,18 +1,8 @@
+import { generateMetadata, seoConfigs } from "@/lib/seo";
 import React, { Suspense } from "react";
 import Dashboard from "./comp/dashboard";
 
-export const metadata = {
-  title: "Dashboard - My Trip Maps",
-  description:
-    "Manage your travel maps, create new adventures, and organize your travel memories on My Trip Maps.",
-  robots: {
-    index: false, // Dashboard should not be indexed
-    follow: false,
-  },
-  alternates: {
-    canonical: "/dashboard",
-  },
-};
+export const metadata = generateMetadata(seoConfigs.dashboard);
 
 const Page = () => {
   return (

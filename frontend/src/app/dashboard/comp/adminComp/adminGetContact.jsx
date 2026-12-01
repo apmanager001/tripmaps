@@ -138,7 +138,7 @@ const AdminGetContact = () => {
                 <h3 className="text-xl font-semibold text-primary">
                   Contact Messages
                 </h3>
-                <p className="text-sm text-neutral-500">
+                <p className="text-sm text-base-content/60">
                   Manage messages submitted by users
                 </p>
               </div>
@@ -182,7 +182,7 @@ const AdminGetContact = () => {
               >
                 All
               </button>
-              <div className="ml-auto text-sm text-neutral-500">
+              <div className="ml-auto text-sm text-base-content/60">
                 Showing:{" "}
                 <span className="font-semibold">{statusFilter || "all"}</span>
               </div>
@@ -203,14 +203,14 @@ const AdminGetContact = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         <strong>{c.name}</strong>
-                        <span className="text-sm text-neutral-500">
+                        <span className="text-sm text-base-content/60">
                           {c.email}
                         </span>
                         <span className="badge badge-sm ml-2">
                           {c.category}
                         </span>
                       </div>
-                      <p className="text-sm text-neutral-600 mt-2 line-clamp-2">
+                      <p className="text-sm text-base-content/70 mt-2 line-clamp-2">
                         {c.message}
                       </p>
                     </div>
@@ -251,7 +251,7 @@ const AdminGetContact = () => {
                 <h3 className="text-xl font-bold">
                   {selected.subject || "Contact Message"}
                 </h3>
-                <p className="text-sm text-neutral-500">
+                <p className="text-sm text-base-content/60">
                   From {selected.name} • {selected.email}
                 </p>
               </div>
@@ -259,7 +259,7 @@ const AdminGetContact = () => {
                 Close
               </button>
             </div>
-            <div className="mt-4 text-neutral-700">
+            <div className="mt-4 text-base-content/80">
               <p>{selected.message}</p>
             </div>
             <div className="mt-6 flex justify-end gap-2">

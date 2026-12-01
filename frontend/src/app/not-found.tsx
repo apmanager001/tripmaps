@@ -1,119 +1,76 @@
 "use client";
 import Link from "next/link";
-import { Home, Map, ArrowLeft, User } from "lucide-react";
+import { Home, Map, ArrowLeft, User, Compass } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 
 export default function NotFound() {
   const { user } = useAuthStore();
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="max-w-md w-full text-center">
-        {/* 404 Icon */}
-        <div className="mb-8">
-          <div className="w-32 h-32 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Map size={48} className="text-white" />
-          </div>
-          <h1 className="text-8xl font-bold text-gray-300 mb-4">404</h1>
-        </div>
+  const links = [
+    { href: "/", label: "Home", icon: Home },
+    { href: "/maps", label: "Explore Maps", icon: Map },
+    ...(user && user._id
+      ? [
+          { href: "/dashboard", label: "Dashboard", icon: Compass },
+          {
+            href: `/profile/${user.username || user._id}`,
+            label: "My Profile",
+            icon: User,
+          },
+        ]
+      : []),
+  ];
 
-        {/* Error Message */}
+  return (
+    <div className="min-h-[80vh] bg-base-200 bg-topo flex items-center justify-center p-4">
+      <div className="max-w-md w-full text-center">
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">
-            Page Not Found
-          </h2>
-          <p className="text-gray-600 leading-relaxed">
-            Oops! It looks like you&apos;ve wandered off the map. The page
-            you&apos;re looking for doesn&apos;t exist or has been moved.
+          <div className="w-24 h-24 bg-gradient-to-br from-primary to-accent rounded-3xl rotate-6 flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <Compass size={44} className="text-primary-content -rotate-6" />
+          </div>
+          <p className="eyebrow mb-2">Error 404</p>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">
+            You&apos;ve wandered off the map
+          </h1>
+          <p className="text-base-content/70 leading-relaxed">
+            The page you&apos;re looking for doesn&apos;t exist or has been
+            moved.
           </p>
         </div>
 
-        {/* Quick Actions */}
-        <div className="space-y-4 mb-8">
-          <h3 className="text-lg font-semibold text-gray-800">
-            Here are some places you can explore:
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+          {links.map(({ href, label, icon: Icon }) => (
             <Link
-              href="/"
-              className="flex items-center justify-center gap-2 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all duration-200"
+              key={href}
+              href={href}
+              className="surface flex items-center justify-center gap-2 p-3 hover:border-primary/50 hover:shadow-md transition-all"
             >
-              <Home size={20} className="text-blue-600" />
-              <span className="font-medium">Home</span>
+              <Icon size={18} className="text-primary" />
+              <span className="font-medium">{label}</span>
             </Link>
-
-            <Link
-              href="/maps"
-              className="flex items-center justify-center gap-2 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all duration-200"
-            >
-              <Map size={20} className="text-green-600" />
-              <span className="font-medium">Explore Maps</span>
-            </Link>
-
-            {user && user._id && (
-              <>
-                <Link
-                  href="/dashboard"
-                  className="flex items-center justify-center gap-2 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all duration-200"
-                >
-                  <User size={20} className="text-purple-600" />
-                  <span className="font-medium">Dashboard</span>
-                </Link>
-
-                <Link
-                  href={`/profile/${user.username || user._id}`}
-                  className="flex items-center justify-center gap-2 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all duration-200"
-                >
-                  <User size={20} className="text-orange-600" />
-                  <span className="font-medium">My Profile</span>
-                </Link>
-              </>
-            )}
-          </div>
+          ))}
         </div>
 
-        {/* Back Button */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={() => window.history.back()}
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors duration-200"
+            className="btn btn-ghost border border-base-300"
           >
-            <ArrowLeft size={20} />
-            <span>Go Back</span>
+            <ArrowLeft size={18} />
+            Go back
           </button>
-
-          <Link
-            href="/"
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors duration-200"
-          >
-            <Home size={20} />
-            <span>Go Home</span>
+          <Link href="/" className="btn btn-primary">
+            <Home size={18} />
+            Go home
           </Link>
         </div>
 
-        {/* Help Section */}
-        <div className="mt-12 p-4 bg-white/50 rounded-lg border border-gray-200">
-          <h4 className="font-semibold text-gray-800 mb-2">Need Help?</h4>
-          <p className="text-sm text-gray-600 mb-3">
-            If you believe this is an error, please contact our support team.
-          </p>
-          <div className="flex justify-center gap-4 text-sm">
-            <a
-              href="mailto:contact@mytripmaps.com"
-              className="text-blue-600 hover:text-blue-800 transition-colors"
-            >
-              Contact Support
-            </a>
-            <span className="text-gray-400">•</span>
-            <Link
-              href="/about"
-              className="text-blue-600 hover:text-blue-800 transition-colors"
-            >
-              About Us
-            </Link>
-          </div>
-        </div>
+        <p className="mt-10 text-sm text-base-content/60">
+          Think this is a mistake?{" "}
+          <a href="mailto:contact@mytripmaps.com" className="link link-primary">
+            Contact support
+          </a>
+        </p>
       </div>
     </div>
   );

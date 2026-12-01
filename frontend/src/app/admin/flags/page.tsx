@@ -53,11 +53,11 @@ const AdminFlagsPage = () => {
       case "pending":
         return <Clock size={16} className="text-yellow-500" />;
       case "reviewed":
-        return <Eye size={16} className="text-blue-500" />;
+        return <Eye size={16} className="text-primary" />;
       case "resolved":
-        return <CheckCircle size={16} className="text-green-500" />;
+        return <CheckCircle size={16} className="text-success" />;
       case "dismissed":
-        return <CircleX size={16} className="text-red-500" />;
+        return <CircleX size={16} className="text-error" />;
       default:
         return <Clock size={16} />;
     }
@@ -103,7 +103,7 @@ const AdminFlagsPage = () => {
               <Flag size={32} />
               Flag Management
             </h1>
-            <p className="text-neutral-600 mt-2">
+            <p className="text-base-content/70 mt-2">
               Review and manage flagged photos from the community
             </p>
           </div>
@@ -135,11 +135,11 @@ const AdminFlagsPage = () => {
         <div className="bg-base-200 rounded-lg p-6">
           {flags.length === 0 ? (
             <div className="text-center py-12">
-              <Flag size={48} className="mx-auto text-neutral-400 mb-4" />
-              <h3 className="text-lg font-medium text-neutral-600 mb-2">
+              <Flag size={48} className="mx-auto text-base-content/50 mb-4" />
+              <h3 className="text-lg font-medium text-base-content/70 mb-2">
                 No flags found
               </h3>
-              <p className="text-neutral-500">
+              <p className="text-base-content/60">
                 {statusFilter === "pending"
                   ? "No pending flags to review"
                   : `No ${statusFilter} flags found`}
@@ -181,7 +181,7 @@ const AdminFlagsPage = () => {
                               ? flag.poiId?.locationName
                               : null) || "Unknown Location"}
                           </h3>
-                          <p className="text-sm text-neutral-500">
+                          <p className="text-sm text-base-content/60">
                             Map:{" "}
                             {(typeof flag.mapId === "object"
                               ? flag.mapId?.title
@@ -200,7 +200,7 @@ const AdminFlagsPage = () => {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
-                          <p className="text-sm font-medium text-neutral-600">
+                          <p className="text-sm font-medium text-base-content/70">
                             Flagged by:
                           </p>
                           <p className="text-sm">
@@ -210,7 +210,7 @@ const AdminFlagsPage = () => {
                           </p>
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-neutral-600">
+                          <p className="text-sm font-medium text-base-content/70">
                             Photo owner:
                           </p>
                           <p className="text-sm">
@@ -220,13 +220,13 @@ const AdminFlagsPage = () => {
                           </p>
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-neutral-600">
+                          <p className="text-sm font-medium text-base-content/70">
                             Reason:
                           </p>
                           <p className="text-sm capitalize">{flag.reason}</p>
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-neutral-600">
+                          <p className="text-sm font-medium text-base-content/70">
                             Flagged on:
                           </p>
                           <p className="text-sm">
@@ -237,7 +237,7 @@ const AdminFlagsPage = () => {
 
                       {flag.details && (
                         <div className="mb-4">
-                          <p className="text-sm font-medium text-neutral-600 mb-1">
+                          <p className="text-sm font-medium text-base-content/70 mb-1">
                             Details:
                           </p>
                           <p className="text-sm bg-base-200 p-3 rounded">
@@ -248,7 +248,7 @@ const AdminFlagsPage = () => {
 
                       {flag.adminNotes && (
                         <div className="mb-4">
-                          <p className="text-sm font-medium text-neutral-600 mb-1">
+                          <p className="text-sm font-medium text-base-content/70 mb-1">
                             Admin Notes:
                           </p>
                           <p className="text-sm bg-base-200 p-3 rounded">

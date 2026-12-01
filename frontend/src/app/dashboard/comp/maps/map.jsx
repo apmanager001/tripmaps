@@ -15,6 +15,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Map, Marker } from "@vis.gl/react-maplibre";
+import { useMapStyle } from "@/lib/theme";
 import { createPortal } from "react-dom";
 
 const Maps = ({
@@ -27,6 +28,7 @@ const Maps = ({
   navigateToCoordinates = null,
   onNavigateToPoi,
 }) => {
+  const mapStyle = useMapStyle();
   const [viewState, setViewState] = useState({
     longitude: -84.5,
     latitude: 44.5,
@@ -286,7 +288,7 @@ const Maps = ({
       {...viewState}
       onMove={(evt) => setViewState(evt.viewState)}
       onClick={handleMapClick}
-      mapStyle="https://tiles.openfreemap.org/styles/bright"
+      mapStyle={mapStyle}
       style={{
         width: "100%",
         height: "100%",
@@ -347,7 +349,7 @@ const Maps = ({
                   ${isHovered ? "scale-110 shadow-lg" : ""}
                   ${
                     isTooltipVisible
-                      ? "scale-110 shadow-xl ring-2 ring-blue-400"
+                      ? "scale-110 shadow-xl ring-2 ring-primary/70"
                       : ""
                   }
                 `}
@@ -376,7 +378,7 @@ const Maps = ({
                 }}
               >
                 {/* Inner dot */}
-                <div className="w-3 h-3 bg-white rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 shadow-sm"></div>
+                <div className="w-3 h-3 bg-base-100 rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 shadow-sm"></div>
 
                 {/* Pulse animation for active marker */}
                 {isTooltipVisible && (
@@ -415,16 +417,16 @@ const Maps = ({
           <button
             onClick={handleZoomIn}
             aria-label="Zoom In"
-            className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-gray-200"
+            className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-base-300"
           >
-            <Plus size={18} className="text-gray-700" />
+            <Plus size={18} className="text-base-content/80" />
           </button>
           <button
             onClick={handleZoomOut}
             aria-label="Zoom Out"
-            className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-gray-200"
+            className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-base-300"
           >
-            <Minus size={18} className="text-gray-700" />
+            <Minus size={18} className="text-base-content/80" />
           </button>
         </div>
 
@@ -433,16 +435,16 @@ const Maps = ({
           <button
             onClick={toggleExpanded}
             aria-label="Expand map"
-            className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-gray-200"
+            className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-base-300"
           >
-            <Maximize2 size={18} className="text-gray-700" />
+            <Maximize2 size={18} className="text-base-content/80" />
           </button>
         </div>
 
         {/* Map Info Panel */}
         {coordArray.length > 0 && (
-          <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-3 border border-gray-200">
-            <div className="text-xs text-gray-600">
+          <div className="absolute bottom-4 left-4 bg-base-100/90 backdrop-blur-sm rounded-lg shadow-lg p-3 border border-base-300">
+            <div className="text-xs text-base-content/70">
               <div className="font-medium mb-1">Map Info</div>
               <div>
                 {coordArray.length} location{coordArray.length !== 1 ? "s" : ""}
@@ -457,22 +459,22 @@ const Maps = ({
           <button
             onClick={refreshMap}
             aria-label="Refresh map"
-            className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-gray-200"
+            className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-base-300"
             title="Refresh map tiles"
           >
-            <RefreshCw size={18} className="text-gray-700" />
+            <RefreshCw size={18} className="text-base-content/80" />
           </button>
         </div>
 
         {/* Marker Info Panel */}
         {activeInfo && (
           <div className="absolute bottom-4 left-4 z-10 max-w-sm">
-            <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl border border-gray-200 p-4">
+            <div className="bg-base-100/90 backdrop-blur-sm rounded-xl shadow-2xl border border-base-300 p-4">
               {/* Header with location name */}
               <div className="flex items-start justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2 flex-1">
-                  <MapPin className="w-4 h-4 text-red-500 flex-shrink-0" />
-                  <h3 className="font-semibold text-gray-900 text-sm leading-tight">
+                  <MapPin className="w-4 h-4 text-error flex-shrink-0" />
+                  <h3 className="font-semibold text-base-content text-sm leading-tight">
                     {activeInfo.name ||
                       activeInfo.locationName ||
                       "Unknown Location"}
@@ -480,7 +482,7 @@ const Maps = ({
                 </div>
                 {activeInfo._id && (
                   <button
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                    className="p-1 text-base-content/50 hover:text-base-content/70 transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
                       window.open(
@@ -521,8 +523,8 @@ const Maps = ({
               {activeInfo.description && (
                 <div className="mb-2">
                   <div className="flex items-start gap-2">
-                    <Info className="w-3 h-3 text-gray-500 mt-0.5 flex-shrink-0" />
-                    <p className="text-xs text-gray-700 leading-relaxed">
+                    <Info className="w-3 h-3 text-base-content/60 mt-0.5 flex-shrink-0" />
+                    <p className="text-xs text-base-content/80 leading-relaxed">
                       {activeInfo.description.length > 80
                         ? `${activeInfo.description.substring(0, 80)}...`
                         : activeInfo.description}
@@ -534,7 +536,7 @@ const Maps = ({
               {/* Visit Date */}
               {activeInfo.date_visited && (
                 <div className="mb-2">
-                  <div className="flex items-center gap-2 text-xs text-gray-600">
+                  <div className="flex items-center gap-2 text-xs text-base-content/70">
                     <Calendar className="w-3 h-3" />
                     <span className="font-medium">Visited:</span>
                     <span>
@@ -545,23 +547,23 @@ const Maps = ({
               )}
 
               {/* Coordinates */}
-              <div className="bg-gray-50 rounded-lg p-2 mb-2">
-                <div className="text-xs text-gray-600 space-y-1">
+              <div className="bg-base-200 rounded-lg p-2 mb-2">
+                <div className="text-xs text-base-content/70 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-medium">Lat:</span>
-                    <code className="font-mono text-gray-800 bg-white px-1 rounded text-xs">
+                    <code className="font-mono text-base-content bg-base-100 px-1 rounded text-xs">
                       {parseFloat(activeInfo.lat).toFixed(4)}
                     </code>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="font-medium">Lng:</span>
-                    <code className="font-mono text-gray-800 bg-white px-1 rounded text-xs">
+                    <code className="font-mono text-base-content bg-base-100 px-1 rounded text-xs">
                       {parseFloat(activeInfo.lng).toFixed(4)}
                     </code>
                   </div>
                 </div>
                 <button
-                  className="mt-1 w-full text-xs text-blue-600 hover:text-blue-800 transition-colors"
+                  className="mt-1 w-full text-xs text-primary hover:text-info transition-colors"
                   onClick={(e) => {
                     e.stopPropagation();
                     navigator.clipboard.writeText(
@@ -598,13 +600,13 @@ const Maps = ({
                   {activeInfo.tags.slice(0, 3).map((tag, tagIndex) => (
                     <span
                       key={tagIndex}
-                      className="inline-block px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full"
+                      className="inline-block px-2 py-1 text-xs bg-info/15 text-info rounded-full"
                     >
                       {typeof tag === "object" ? tag.name : tag}
                     </span>
                   ))}
                   {activeInfo.tags.length > 3 && (
-                    <span className="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded-full">
+                    <span className="inline-block px-2 py-1 text-xs bg-base-200 text-base-content/70 rounded-full">
                       +{activeInfo.tags.length - 3} more
                     </span>
                   )}
@@ -635,14 +637,14 @@ const Maps = ({
         isClient &&
         createPortal(
           <div className="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-sm">
-            <div className="relative w-screen h-screen bg-white overflow-hidden">
+            <div className="relative w-screen h-screen bg-base-100 overflow-hidden">
               {/* Expanded Map Header */}
               <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between">
-                <div className="bg-white/90 backdrop-blur-sm rounded-lg px-4 py-2 shadow-lg">
-                  <h2 className="text-lg font-semibold text-gray-800">
+                <div className="bg-base-100/90 backdrop-blur-sm rounded-lg px-4 py-2 shadow-lg">
+                  <h2 className="text-lg font-semibold text-base-content">
                     Interactive Map
                   </h2>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-base-content/70">
                     {coordArray.length} location
                     {coordArray.length !== 1 ? "s" : ""} • Zoom:{" "}
                     {Math.round(viewState.zoom)}
@@ -653,9 +655,9 @@ const Maps = ({
                 <button
                   onClick={toggleExpanded}
                   aria-label="Close expanded map"
-                  className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-gray-200"
+                  className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-base-300"
                 >
-                  <X size={18} className="text-gray-700" />
+                  <X size={18} className="text-base-content/80" />
                 </button>
               </div>
 
@@ -673,7 +675,7 @@ const Maps = ({
                     {...viewState}
                     onMove={(evt) => setViewState(evt.viewState)}
                     onClick={handleMapClick}
-                    mapStyle="https://tiles.openfreemap.org/styles/bright"
+                    mapStyle={mapStyle}
                     style={{
                       width: "100%",
                       height: "100%",
@@ -740,7 +742,7 @@ const Maps = ({
                               ${isHovered ? "scale-110 shadow-lg" : ""}
                               ${
                                 isTooltipVisible
-                                  ? "scale-110 shadow-xl ring-2 ring-blue-400"
+                                  ? "scale-110 shadow-xl ring-2 ring-primary/70"
                                   : ""
                               }
                             `}
@@ -769,7 +771,7 @@ const Maps = ({
                               }}
                             >
                               {/* Inner dot */}
-                              <div className="w-3 h-3 bg-white rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 shadow-sm"></div>
+                              <div className="w-3 h-3 bg-base-100 rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 shadow-sm"></div>
 
                               {/* Pulse animation for active marker */}
                               {isTooltipVisible && (
@@ -797,16 +799,16 @@ const Maps = ({
                   <button
                     onClick={handleZoomIn}
                     aria-label="Zoom In"
-                    className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-gray-200"
+                    className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-base-300"
                   >
-                    <Plus size={18} className="text-gray-700" />
+                    <Plus size={18} className="text-base-content/80" />
                   </button>
                   <button
                     onClick={handleZoomOut}
                     aria-label="Zoom Out"
-                    className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-gray-200"
+                    className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-base-300"
                   >
-                    <Minus size={18} className="text-gray-700" />
+                    <Minus size={18} className="text-base-content/80" />
                   </button>
                 </div>
 
@@ -815,9 +817,9 @@ const Maps = ({
                   <button
                     onClick={toggleExpanded}
                     aria-label="Minimize map"
-                    className="z-10 p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-gray-200"
+                    className="z-10 p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-base-300"
                   >
-                    <Minimize2 size={18} className="text-gray-700" />
+                    <Minimize2 size={18} className="text-base-content/80" />
                   </button>
                 </div>
 
@@ -826,22 +828,22 @@ const Maps = ({
                   <button
                     onClick={refreshMap}
                     aria-label="Refresh map"
-                    className="p-3 bg-white/90 hover:bg-white rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-gray-200"
+                    className="p-3 bg-base-100/90 hover:bg-base-100 rounded-lg shadow-lg cursor-pointer transition-all duration-200 hover:shadow-xl backdrop-blur-sm border border-base-300"
                     title="Refresh map tiles"
                   >
-                    <RefreshCw size={18} className="text-gray-700" />
+                    <RefreshCw size={18} className="text-base-content/80" />
                   </button>
                 </div>
 
                 {/* Marker Info Panel for Expanded View */}
                 {activeInfo && (
                   <div className="absolute bottom-4 left-4 z-10 max-w-sm">
-                    <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl border border-gray-200 p-4">
+                    <div className="bg-base-100/90 backdrop-blur-sm rounded-xl shadow-2xl border border-base-300 p-4">
                       {/* Header with location name */}
                       <div className="flex items-start justify-between gap-2 mb-3">
                         <div className="flex items-center gap-2 flex-1">
-                          <MapPin className="w-4 h-4 text-red-500 flex-shrink-0" />
-                          <h3 className="font-semibold text-gray-900 text-sm leading-tight">
+                          <MapPin className="w-4 h-4 text-error flex-shrink-0" />
+                          <h3 className="font-semibold text-base-content text-sm leading-tight">
                             {activeInfo.name ||
                               activeInfo.locationName ||
                               "Unknown Location"}
@@ -849,7 +851,7 @@ const Maps = ({
                         </div>
                         {activeInfo._id && (
                           <button
-                            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                            className="p-1 text-base-content/50 hover:text-base-content/70 transition-colors"
                             onClick={(e) => {
                               e.stopPropagation();
                               window.open(
@@ -891,8 +893,8 @@ const Maps = ({
                       {activeInfo.description && (
                         <div className="mb-2">
                           <div className="flex items-start gap-2">
-                            <Info className="w-3 h-3 text-gray-500 mt-0.5 flex-shrink-0" />
-                            <p className="text-xs text-gray-700 leading-relaxed">
+                            <Info className="w-3 h-3 text-base-content/60 mt-0.5 flex-shrink-0" />
+                            <p className="text-xs text-base-content/80 leading-relaxed">
                               {activeInfo.description.length > 80
                                 ? `${activeInfo.description.substring(
                                     0,
@@ -907,7 +909,7 @@ const Maps = ({
                       {/* Visit Date */}
                       {activeInfo.date_visited && (
                         <div className="mb-2">
-                          <div className="flex items-center gap-2 text-xs text-gray-600">
+                          <div className="flex items-center gap-2 text-xs text-base-content/70">
                             <Calendar className="w-3 h-3" />
                             <span className="font-medium">Visited:</span>
                             <span>
@@ -920,23 +922,23 @@ const Maps = ({
                       )}
 
                       {/* Coordinates */}
-                      <div className="bg-gray-50 rounded-lg p-2 mb-2">
-                        <div className="text-xs text-gray-600 space-y-1">
+                      <div className="bg-base-200 rounded-lg p-2 mb-2">
+                        <div className="text-xs text-base-content/70 space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="font-medium">Lat:</span>
-                            <code className="font-mono text-gray-800 bg-white px-1 rounded text-xs">
+                            <code className="font-mono text-base-content bg-base-100 px-1 rounded text-xs">
                               {parseFloat(activeInfo.lat).toFixed(4)}
                             </code>
                           </div>
                           <div className="flex items-center justify-between">
                             <span className="font-medium">Lng:</span>
-                            <code className="font-mono text-gray-800 bg-white px-1 rounded text-xs">
+                            <code className="font-mono text-base-content bg-base-100 px-1 rounded text-xs">
                               {parseFloat(activeInfo.lng).toFixed(4)}
                             </code>
                           </div>
                         </div>
                         <button
-                          className="mt-1 w-full text-xs text-blue-600 hover:text-blue-800 transition-colors"
+                          className="mt-1 w-full text-xs text-primary hover:text-info transition-colors"
                           onClick={(e) => {
                             e.stopPropagation();
                             navigator.clipboard.writeText(
@@ -973,13 +975,13 @@ const Maps = ({
                           {activeInfo.tags.slice(0, 3).map((tag, tagIndex) => (
                             <span
                               key={tagIndex}
-                              className="inline-block px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full"
+                              className="inline-block px-2 py-1 text-xs bg-info/15 text-info rounded-full"
                             >
                               {typeof tag === "object" ? tag.name : tag}
                             </span>
                           ))}
                           {activeInfo.tags.length > 3 && (
-                            <span className="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded-full">
+                            <span className="inline-block px-2 py-1 text-xs bg-base-200 text-base-content/70 rounded-full">
                               +{activeInfo.tags.length - 3} more
                             </span>
                           )}

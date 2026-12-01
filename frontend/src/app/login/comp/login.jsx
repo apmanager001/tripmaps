@@ -73,13 +73,13 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex md:items-center justify-center bg-base-300 md:p-4">
-      <div className="max-w-md w-full bg-base-100 md:rounded-2xl shadow-xl p-8 md:border border-neutral">
+    <div className="min-h-screen flex md:items-center justify-center bg-base-200 bg-topo md:p-4 md:py-16">
+      <div className="max-w-md w-full bg-base-100 md:rounded-3xl md:shadow-xl p-8 md:p-10 md:border border-base-300">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold  mb-2">
+          <h1 className="text-3xl font-bold tracking-tight mb-2">
             Welcome Back
           </h1>
-          <p className="text-sm text-neutral-400">Sign in to your account</p>
+          <p className="text-sm text-base-content/50">Sign in to your account</p>
         </div>
 
         {/* Social Login Buttons */}
@@ -87,7 +87,7 @@ export default function LoginForm() {
           <button
             onClick={handleGoogleLogin}
             disabled={isLoading}
-            className="btn bg-white text-black border-[#e5e5e5] w-full rounded-2xl"
+            className="btn bg-white text-[#1f1f1f] border-[#dadce0] hover:bg-[#f8f9fa] w-full"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path
@@ -113,7 +113,7 @@ export default function LoginForm() {
           {/* <button
             onClick={handleFacebookLogin}
             disabled={isLoading}
-            className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-primary text-primary-content rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 cursor-pointer"
           >
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -125,10 +125,10 @@ export default function LoginForm() {
         {/* Divider */}
         <div className="relative mb-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-300" />
+            <div className="w-full border-t border-base-300" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-base-100 ">
+            <span className="px-3 bg-base-100 text-base-content/60">
               Or continue with email
             </span>
           </div>
@@ -146,7 +146,7 @@ export default function LoginForm() {
             <input
               id="email"
               type="text"
-              className="w-full input"
+              className="w-full input input-lg text-base"
               placeholder="Enter your email or username"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
@@ -166,7 +166,7 @@ export default function LoginForm() {
               </label>
               <a
                 href="/forgot-password"
-                className="text-sm text-accent hover:underline font-medium"
+                className="text-sm link link-primary link-hover font-medium"
               >
                 Forgot Password?
               </a>
@@ -174,12 +174,12 @@ export default function LoginForm() {
             <input
               id="password"
               type="password"
-              className="w-full input"
+              className="w-full input input-lg text-base"
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={loginMutation.isPending}
-              autoComplete="off"
+              autoComplete="current-password"
               required
             />
           </div>
@@ -191,7 +191,7 @@ export default function LoginForm() {
           >
             {loginMutation.isPending ? (
               <div className="flex items-center justify-center gap-2">
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span className="loading loading-spinner loading-sm" />
                 Signing In...
               </div>
             ) : (
@@ -201,7 +201,7 @@ export default function LoginForm() {
         </form>
 
         <div className="mt-6 text-center">
-          <p className="text-sm text-neutral-400">
+          <p className="text-sm text-base-content/50">
             Don't have an account?{" "}
             <a
               href="/register"

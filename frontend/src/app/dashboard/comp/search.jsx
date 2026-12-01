@@ -147,7 +147,7 @@ const SearchPage = () => {
         {/* Results Section */}
         {results.length > 0 && (
           <section className="mb-8">
-            <h2 className="text-xl font-semibold text-neutral-600 mb-4">
+            <h2 className="text-xl font-semibold text-base-content/70 mb-4">
               {getSearchTypeLabel()} ({results.length})
             </h2>
 
@@ -164,12 +164,12 @@ const SearchPage = () => {
                         <MapPin className="w-5 h-5 text-primary" />
                         <h3 className="card-title text-lg">{map.mapName}</h3>
                       </div>
-                      <div className="flex items-center gap-4 text-sm text-gray-500">
+                      <div className="flex items-center gap-4 text-sm text-base-content/60">
                         <span>👤 {map.user_id?.username || "Unknown"}</span>
                         <span>❤️ {map.likes || 0}</span>
                         <span>👁️ {map.views || 0}</span>
                       </div>
-                      <div className="text-xs text-gray-400 mt-2">
+                      <div className="text-xs text-base-content/50 mt-2">
                         Created: {new Date(map.createdAt).toLocaleDateString()}
                       </div>
                     </div>
@@ -192,11 +192,11 @@ const SearchPage = () => {
                         </h3>
                       </div>
                       {profile.bio && (
-                        <p className="text-sm text-gray-600 line-clamp-2 mb-2">
+                        <p className="text-sm text-base-content/70 line-clamp-2 mb-2">
                           {profile.bio}
                         </p>
                       )}
-                      <div className="text-xs text-gray-400">
+                      <div className="text-xs text-base-content/50">
                         Member since:{" "}
                         {new Date(profile.createdAt).toLocaleDateString()}
                       </div>
@@ -221,11 +221,11 @@ const SearchPage = () => {
                         </h3>
                       </div>
                       {poi.description && (
-                        <p className="text-sm text-gray-600 line-clamp-2 mb-2">
+                        <p className="text-sm text-base-content/70 line-clamp-2 mb-2">
                           {poi.description}
                         </p>
                       )}
-                      <div className="flex items-center gap-4 text-sm text-gray-500 mb-2">
+                      <div className="flex items-center gap-4 text-sm text-base-content/60 mb-2">
                         <span>👤 {poi.user_id?.username || "Unknown"}</span>
                         <span>❤️ {poi.likesCount || 0}</span>
                       </div>
@@ -246,7 +246,7 @@ const SearchPage = () => {
                           )}
                         </div>
                       )}
-                      <div className="text-xs text-gray-400">
+                      <div className="text-xs text-base-content/50">
                         {poi.date_visited && (
                           <span>
                             Visited:{" "}
@@ -271,10 +271,10 @@ const SearchPage = () => {
         {query && !isLoading && results.length === 0 && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">🔍</div>
-            <h3 className="text-xl font-semibold text-gray-600 mb-2">
+            <h3 className="text-xl font-semibold text-base-content/70 mb-2">
               No {getSearchTypeLabel()} found
             </h3>
-            <p className="text-gray-500">
+            <p className="text-base-content/60">
               Try adjusting your search terms or search for something else.
             </p>
           </div>
@@ -284,10 +284,10 @@ const SearchPage = () => {
         {!query && !isLoading && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">🗺️</div>
-            <h3 className="text-xl font-semibold text-gray-600 mb-2">
+            <h3 className="text-xl font-semibold text-base-content/70 mb-2">
               Start exploring
             </h3>
-            <p className="text-gray-500">
+            <p className="text-base-content/60">
               Search for maps, profiles, or POIs to discover amazing travel
               destinations and fellow travelers.
             </p>

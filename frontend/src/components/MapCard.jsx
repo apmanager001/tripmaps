@@ -3,15 +3,41 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import {
   MapPin,
-  Clock,
   Eye,
   Heart,
+  Images,
+  Lock,
   Bookmark as BookmarkIcon,
-  Notebook,
+  CalendarDays,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { socialApi } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
+
+const photoUrl = (photo) =>
+  photo?.thumbnailUrl || photo?.s3Url || photo?.fullUrl || null;
+
+/** Up to 4 cover images, one per POI (primary photo first). */
+const getThumbnailImages = (map) => {
+  const pois = map?.pois || map?.poi_ids || [];
+  const images = [];
+  for (const poi of pois) {
+    if (!poi?.photos?.length) continue;
+    const primary = poi.photos.find((p) => p.isPrimary) || poi.photos[0];
+    const url = photoUrl(primary);
+    if (url) images.push({ url, alt: poi.locationName || "" });
+    if (images.length === 4) break;
+  }
+  return images;
+};
+
+const formatDate = (d) =>
+  d
+    ? new Date(d).toLocaleDateString(undefined, {
+        month: "short",
+        year: "numeric",
+      })
+    : null;
 
 const MapCard = ({
   map,
@@ -21,237 +47,159 @@ const MapCard = ({
   onClick,
 }) => {
   const { isAuthenticated } = useAuthStore();
-  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState(!!map.isBookmarked);
   const [isBookmarking, setIsBookmarking] = useState(false);
 
-  // Initialize bookmark status on component mount and when map changes
   useEffect(() => {
-    if (map.isBookmarked !== undefined) {
-      setIsBookmarked(map.isBookmarked);
-    }
+    if (map.isBookmarked !== undefined) setIsBookmarked(map.isBookmarked);
   }, [map.isBookmarked, map._id]);
-  // Get up to 4 POI images for thumbnail gallery
-  const getThumbnailImages = () => {
-    // Check different possible data structures
-    const pois = map?.pois || map?.poi_ids || [];
 
-    if (!pois || pois.length === 0) {
-      return [];
-    }
-    const images = [];
-    pois.forEach((poi, index) => {
-      if (poi.photos && poi.photos.length > 0) {
-        // Get the primary photo or first photo
-        const primaryPhoto =
-          poi.photos.find((photo) => photo.isPrimary) || poi.photos[0];
-        const imageUrl =
-          primaryPhoto?.s3Url ||
-          primaryPhoto?.thumbnailUrl ||
-          primaryPhoto?.fullUrl ||
-          "/placeholder-image.webp";
-
-        images.push({
-          url: imageUrl,
-          alt: poi.locationName,
-          poiId: poi._id,
-        });
-      }
-    });
-
-    return images.slice(0, 4); // Return max 4 images
-  };
-
-  const thumbnailImages = getThumbnailImages();
-  // Use total counts from backend if available, otherwise calculate from POI array
-  // console.log("Map data in MapCard:", map);
-  const totalPOIs =
-    map?.totalPOICount || (map?.pois || map?.poi_ids || []).length;
+  const images = getThumbnailImages(map);
+  const pois = map?.pois || map?.poi_ids || [];
+  const totalPOIs = map?.totalPOICount || pois.length;
   const totalPhotos =
     map?.totalPhotoCount ||
-    (map?.pois || map?.poi_ids || []).reduce(
-      (total, poi) => total + (poi.photos?.length || 0),
-      0
-    ) ||
-    0;
-
-  const handleCardClick = (e) => {
-    if (onClick) {
-      onClick(map);
-    }
-  };
+    pois.reduce((total, poi) => total + (poi.photos?.length || 0), 0);
+  const href = `/maps/${map._id}`;
 
   const handleBookmarkClick = async (e) => {
-    e.stopPropagation(); // Prevent card click
+    e.preventDefault();
+    e.stopPropagation();
     if (isBookmarking) return;
-
     setIsBookmarking(true);
+    const next = !isBookmarked;
+    setIsBookmarked(next);
     try {
-      if (isBookmarked) {
-        await socialApi.removeBookmark(map._id);
-        setIsBookmarked(false);
-        toast.success("Map removed from Travel Journal");
-      } else {
+      if (next) {
         await socialApi.bookmarkMap(map._id);
-        setIsBookmarked(true);
-        toast.success("Map added to Travel Journal");
+        toast.success("Saved to your Travel Journal");
+      } else {
+        await socialApi.removeBookmark(map._id);
+        toast.success("Removed from your Travel Journal");
       }
     } catch (error) {
       console.error("Error toggling bookmark:", error);
-      // Revert state on error
-      setIsBookmarked(!isBookmarked);
-      toast.error("Failed to update bookmark");
+      setIsBookmarked(!next);
+      toast.error("Couldn't update bookmark");
     } finally {
       setIsBookmarking(false);
     }
   };
 
-  // Get the primary background image
-  const backgroundImage =
-    thumbnailImages.length > 0 ? thumbnailImages[0].url : null;
-  return (
-    <div
-      className={`group relative overflow-hidden rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-lg transition-all duration-300 ${
-        onClick ? "cursor-pointer" : ""
-      } ${className}`}
-      onClick={onClick ? handleCardClick : undefined}
-    >
-      {/* Background Image */}
-      {backgroundImage ? (
-        <div
-          className="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-300"
-          style={{ backgroundImage: `url(${backgroundImage})` }}
-        />
-      ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-200" />
-      )}
+  // Custom click handler takes precedence; otherwise the whole card links to the map
+  const isLinked = showActions && !onClick;
 
-      {/* Gradient Overlay for Readability */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
-
-      {/* Bookmark Button */}
-      {showBookmark && isAuthenticated && (
-        <div className="absolute top-3 right-3 z-20 flex flex-col">
-          <button
-            onClick={handleBookmarkClick}
-            disabled={isBookmarking}
-            className="cursor-pointer p-2 rounded-full bg-black/40 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20 hover:border-white/40 group/bookmark self-end relative"
-          >
-            <BookmarkIcon
-              size={18}
-              className={`transition-all duration-200 ${
-                isBookmarked
-                  ? "fill-accent text-white/80 group-hover/bookmark:scale-110"
-                  : "text-white/80 group-hover/bookmark:text-white group-hover/bookmark:scale-110"
-              }`}
-            />
-            <div className="absolute top-full right-1 mt-1 px-2 py-1 rounded-md bg-black/80 backdrop-blur-sm border border-white/20 text-xs text-white font-medium whitespace-nowrap opacity-0 group-hover/bookmark:opacity-100 transition-opacity duration-200 pointer-events-none">
-              {isBookmarked
-                ? "Remove from Travel Journal"
-                : "Add to Travel Journal"}
-            </div>
-          </button>
-        </div>
-      )}
-
-      {/* Content Overlay */}
-      <div className="relative z-10 p-4 sm:p-6 h-full flex flex-col justify-between">
-        {/* Top Section */}
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-blue-200 transition-colors break-words drop-shadow-lg">
-                {map.mapName || "Untitled Map"}
-              </h3>
-              <div className="badge badge-outline bg-primary/40 badge-sm flex-shrink-0  border-white/30 text-white">
-                <MapPin size={12} className="mr-1" />
-                Map
-              </div>
-              {map.isPrivate && (
-                <div className="badge badge-warning badge-sm flex-shrink-0 bg-yellow-500/80 text-white border-0">
-                  Private
-                </div>
-              )}
-            </div>
-
-            {/* Stats Row */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 text-sm text-white/90 mb-4">
-              <div className="flex items-center gap-1">
-                <Clock size={14} className="text-white/80" />
-                <span className="drop-shadow-sm">
-                  {map.createdAt
-                    ? new Date(map.createdAt).toLocaleDateString()
-                    : "Unknown date"}
-                </span>
-              </div>
-              <div className="flex items-center gap-4">
-                <div
-                  className="flex items-center gap-1"
-                  title={`${map.views || 0} views`}
-                >
-                  <Eye size={14} className="text-blue-300" />
-                  <span className="drop-shadow-sm">{map.views || 0}</span>
-                </div>
-                <div
-                  className="flex items-center gap-1"
-                  title={`${map.likes || 0} likes`}
-                >
-                  <Heart size={14} className="text-red-300" />
-                  <span className="drop-shadow-sm">{map.likes || 0}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* POI and Photo counts */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-white/80 bg-black/60 p-2 rounded-md w-fit">
-              <div className="flex items-center gap-1">
-                <MapPin size={14} className="text-white/70" />
-                <span className="drop-shadow-sm">
-                  {totalPOIs} point{totalPOIs !== 1 ? "s" : ""} of interest
-                </span>
-              </div>
-              {totalPhotos > 0 && (
-                <div className="flex items-center gap-1">
-                  <svg
-                    className="w-4 h-4 text-white/70"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <span className="drop-shadow-sm">
-                    {totalPhotos} photo{totalPhotos !== 1 ? "s" : ""}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Description if available */}
-            {map.description && (
-              <p className="text-sm text-white/90 mt-2 line-clamp-2 drop-shadow-sm">
-                {map.description}
-              </p>
-            )}
+  const body = (
+    <>
+      {/* Photo mosaic */}
+      <div className="relative aspect-[16/10] overflow-hidden bg-base-200">
+        {images.length === 0 ? (
+          <div className="absolute inset-0 bg-topo flex items-center justify-center">
+            <MapPin className="w-10 h-10 text-primary/40" />
           </div>
-        </div>
-
-        {/* Bottom Section - Action Button */}
-        {showActions && (
-          <div className="flex-shrink-0 self-start sm:self-center mt-4">
-            <Link
-              href={`/maps/${map._id}`}
-              className="btn bg-black/40 btn-soft rounded-3xl btn-sm transition-all duration-300 w-full sm:w-auto border-white/30 hover:border-white/50 text-white/60"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <MapPin size={16}  />
-              View Map
-            </Link>
+        ) : (
+          <div
+            className={`absolute inset-0 grid gap-0.5 ${
+              images.length >= 3 ? "grid-cols-3 grid-rows-2" : images.length === 2 ? "grid-cols-2" : ""
+            }`}
+          >
+            {images.slice(0, images.length >= 3 ? 3 : images.length).map((img, i) => (
+              <div
+                key={i}
+                className={`relative overflow-hidden ${
+                  images.length >= 3 && i === 0 ? "col-span-2 row-span-2" : ""
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={img.url}
+                  alt={img.alt}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+            ))}
           </div>
         )}
+
+        <div className="absolute inset-x-0 top-0 p-3 flex items-start justify-between gap-2">
+          <div className="flex gap-1.5">
+            {map.isPrivate && (
+              <span className="badge badge-sm gap-1 bg-black/60 text-white border-0 backdrop-blur-sm">
+                <Lock size={11} /> Private
+              </span>
+            )}
+          </div>
+          {showBookmark && isAuthenticated && (
+            <button
+              onClick={handleBookmarkClick}
+              disabled={isBookmarking}
+              aria-pressed={isBookmarked}
+              aria-label={isBookmarked ? "Remove from Travel Journal" : "Save to Travel Journal"}
+              title={isBookmarked ? "Remove from Travel Journal" : "Save to Travel Journal"}
+              className="relative z-10 btn btn-circle btn-sm bg-black/45 hover:bg-black/65 border-0 text-white backdrop-blur-sm"
+            >
+              <BookmarkIcon
+                size={16}
+                className={isBookmarked ? "fill-current text-accent" : ""}
+              />
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Content */}
+      <div className="p-4 flex flex-col gap-2 flex-1">
+        <h3 className="font-semibold text-lg leading-snug line-clamp-1 group-hover:text-primary transition-colors">
+          {isLinked ? (
+            <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
+              {map.mapName || "Untitled map"}
+            </Link>
+          ) : (
+            map.mapName || "Untitled map"
+          )}
+        </h3>
+        {map.description && (
+          <p className="text-sm text-base-content/70 line-clamp-2">{map.description}</p>
+        )}
+        <div className="mt-auto pt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-base-content/60">
+          <span className="flex items-center gap-1">
+            <MapPin size={13} className="text-primary" />
+            {totalPOIs} place{totalPOIs !== 1 ? "s" : ""}
+          </span>
+          {totalPhotos > 0 && (
+            <span className="flex items-center gap-1">
+              <Images size={13} />
+              {totalPhotos}
+            </span>
+          )}
+          <span className="flex items-center gap-1" title={`${map.views || 0} views`}>
+            <Eye size={13} />
+            {map.views || 0}
+          </span>
+          <span className="flex items-center gap-1" title={`${map.likes || 0} likes`}>
+            <Heart size={13} />
+            {map.likes || 0}
+          </span>
+          {formatDate(map.createdAt) && (
+            <span className="flex items-center gap-1 ml-auto">
+              <CalendarDays size={13} />
+              {formatDate(map.createdAt)}
+            </span>
+          )}
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <div
+      className={`group relative flex flex-col overflow-hidden rounded-2xl bg-base-100 poiContainer focus-within:ring-2 focus-within:ring-primary ${
+        onClick ? "cursor-pointer" : ""
+      } ${className}`}
+      onClick={onClick ? () => onClick(map) : undefined}
+    >
+      {body}
     </div>
   );
 };
