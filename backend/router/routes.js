@@ -1,6 +1,7 @@
 const {
   subscribe,
   getAllNewsletter,
+  deleteSubscriber,
 } = require("../controllers/newsletterController");
 const express = require("express");
 const router = express.Router();
@@ -35,6 +36,7 @@ const {
 
 const {
   searchMapsByArea,
+  getMyPlaces,
   createMap,
   getMap,
   getUserMaps,
@@ -127,6 +129,9 @@ const {
 const {
   getUserStats,
   sendEmailToAllUsers,
+  getAudienceCounts,
+  getAdminOverview,
+  removeReportedPhoto,
   getAllUsers,
   updateUserRole,
 } = require("../controllers/adminController");
@@ -204,6 +209,7 @@ router.put("/users/profile", jwtAuth, updateProfile);
 // ===== MAP ROUTES =====
 router.post("/maps", jwtAuth, checkMapLimit, validateMapData, createMap);
 router.get("/maps/search/area", searchMapsByArea);
+router.get("/me/places", jwtAuth, getMyPlaces);
 router.get("/maps/search", optionalJwtAuth, searchMaps);
 router.get("/maps/popular", optionalJwtAuth, getPopularMaps);
 router.get("/maps/:id", optionalJwtAuth, getMap);
@@ -305,6 +311,7 @@ router.get("/users/:userId/visited-countries", getVisitedCountries); // Get all 
 // ===== NEWSLETTER ROUTE =====
 router.post("/newsletter", subscribe);
 router.get("/newsletter", jwtAuth, adminAuth, getAllNewsletter);
+router.delete("/newsletter/:id", jwtAuth, adminAuth, deleteSubscriber);
 
 // ===== CONTACT ROUTES =====
 // Public contact form submission
@@ -321,6 +328,9 @@ router.delete("/contact/:id", jwtAuth, adminAuth, deleteContact);
 
 // ===== ADMIN ROUTES =====
 router.get("/admin/users/stats", jwtAuth, adminAuth, getUserStats);
+router.get("/admin/overview", jwtAuth, adminAuth, getAdminOverview);
+router.get("/admin/email/audiences", jwtAuth, adminAuth, getAudienceCounts);
+router.delete("/admin/photos/:photoId", jwtAuth, adminAuth, removeReportedPhoto);
 router.post("/admin/send-email", jwtAuth, adminAuth, sendEmailToAllUsers);
 router.get("/admin/users", jwtAuth, adminAuth, getAllUsers);
 router.put("/admin/users/:userId/role", jwtAuth, adminAuth, updateUserRole);

@@ -1,4 +1,5 @@
 "use client";
+import { photoSrc } from "@/lib/photos";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -22,7 +23,7 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com";
 const esc = (s = "") => String(s).replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
 const cover = (p) => {
   const ph = p?.photos?.find((x) => x.isPrimary) || p?.photos?.[0];
-  return ph?.thumbnailUrl || ph?.s3Url || null;
+  return photoSrc(ph, "thumb");
 };
 
 /** KML file that Google My Maps, Google Earth and most map apps can import. */

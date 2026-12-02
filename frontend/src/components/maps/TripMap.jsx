@@ -1,9 +1,13 @@
 "use client";
+import { photoSrc } from "@/lib/photos";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Map, Marker, Popup, Source, Layer } from "@vis.gl/react-maplibre";
 import { Plus, Minus, Maximize, Maximize2, Minimize2 } from "lucide-react";
 import Link from "next/link";
-import { useMapStyle } from "@/lib/theme";
+import { useMapStyle, useTheme } from "@/lib/theme";
+
+/** Above this many points, markers are drawn as clustered GL layers instead of DOM elements. */
+const CLUSTER_AT = 80;
 
 /**
  * Normalise anything with lat/lng into a point the map can render.
@@ -19,7 +23,7 @@ export function toPoint(p, i = 0) {
     lat,
     lng,
     name: p.name ?? p.locationName ?? "Untitled place",
-    photoUrl: p.photoUrl ?? photo?.thumbnailUrl ?? photo?.s3Url ?? photo?.fullUrl ?? null,
+    photoUrl: p.photoUrl ?? photoSrc(photo, "thumb"),
     date: p.date ?? p.date_visited ?? p.dateVisited ?? null,
     href: p.href ?? (p._id ? `/point_of_interest/${p._id}` : null),
     raw: p,
@@ -53,6 +57,7 @@ const fmtDate = (d) =>
  *  onBoundsChange ({minLat,maxLat,minLng,maxLng}) => void after the user moves the map
  *  onMapClick    ({lat,lng}) => void when the map background is clicked
  *  autoFit       fit the view to the points on load / when they change (default true)
+ *  cluster       "auto" (default: cluster when > 80 points), true or false
  *  interactive   allow pan/zoom (default true)
  *  className     wrapper classes; set the height here (e.g. "h-96")
  *  fitPadding    padding when fitting bounds
@@ -72,6 +77,7 @@ const TripMap = forwardRef(function TripMap(
     onBoundsChange,
     onMapClick,
     autoFit = true,
+    cluster = "auto",
     interactive = true,
     className = "h-96",
     fitPadding = 64,
@@ -83,6 +89,8 @@ const TripMap = forwardRef(function TripMap(
   ref
 ) {
   const mapStyle = useMapStyle();
+  const { isDark } = useTheme();
+  const [hoverCursor, setHoverCursor] = useState(null);
   const mapRef = useRef(null);
   const wrapperRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
@@ -94,6 +102,25 @@ const TripMap = forwardRef(function TripMap(
     [rawPoints]
   );
   const pointsKey = points.map((p) => `${p.id}:${p.lat},${p.lng}`).join("|");
+
+  const clustered = cluster === true || (cluster === "auto" && points.length > CLUSTER_AT && !numbered);
+  const pointsGeo = useMemo(
+    () =>
+      clustered
+        ? {
+            type: "FeatureCollection",
+            features: points.map((p) => ({
+              type: "Feature",
+              properties: { id: String(p.id) },
+              geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+            })),
+          }
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [clustered, pointsKey]
+  );
+  const pinColor = isDark ? "#2fb3a8" : "#0b8a86";
+  const accentColor = isDark ? "#f08a5d" : "#e0703a";
 
   const fitAll = useCallback(
     (duration = 800) => {
@@ -196,11 +223,35 @@ const TripMap = forwardRef(function TripMap(
         style={{ width: "100%", height: "100%" }}
         onLoad={() => setLoaded(true)}
         onMoveEnd={handleMoveEnd}
-        onClick={(e) => {
+        interactiveLayerIds={clustered ? ["trip-clusters", "trip-unclustered"] : undefined}
+        onMouseEnter={clustered ? () => setHoverCursor("pointer") : undefined}
+        onMouseLeave={clustered ? () => setHoverCursor(null) : undefined}
+        onClick={async (e) => {
+          const f = clustered ? e.features?.[0] : null;
+          if (f?.layer?.id === "trip-clusters") {
+            // Zoom into the cluster
+            const map = mapRef.current?.getMap();
+            const src = map?.getSource("trip-points");
+            try {
+              const zoom = await src.getClusterExpansionZoom(f.properties.cluster_id);
+              map.easeTo({ center: f.geometry.coordinates, zoom, duration: 600 });
+            } catch {
+              /* ignore */
+            }
+            return;
+          }
+          if (f?.layer?.id === "trip-unclustered") {
+            const p = points.find((pt) => String(pt.id) === f.properties.id);
+            if (p) {
+              setPopupId(p.id);
+              onSelect?.(p);
+            }
+            return;
+          }
           setPopupId(null);
           onMapClick?.({ lat: e.lngLat.lat, lng: e.lngLat.lng });
         }}
-        cursor={onMapClick ? "crosshair" : undefined}
+        cursor={hoverCursor || (onMapClick ? "crosshair" : undefined)}
         interactive={interactive}
         attributionControl={{ compact: true }}
         dragRotate={false}
@@ -222,8 +273,49 @@ const TripMap = forwardRef(function TripMap(
           </Source>
         )}
 
+        {clustered && pointsGeo && (
+          <Source id="trip-points" type="geojson" data={pointsGeo} cluster clusterMaxZoom={14} clusterRadius={48}>
+            <Layer
+              id="trip-clusters"
+              type="circle"
+              filter={["has", "point_count"]}
+              paint={{
+                "circle-color": pinColor,
+                "circle-opacity": 0.9,
+                "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26, 200, 32],
+                "circle-stroke-width": 3,
+                "circle-stroke-color": "#ffffff",
+              }}
+            />
+            <Layer
+              id="trip-cluster-count"
+              type="symbol"
+              filter={["has", "point_count"]}
+              layout={{
+                "text-field": ["get", "point_count_abbreviated"],
+                "text-font": ["Noto Sans Regular"],
+                "text-size": 13,
+                "text-allow-overlap": true,
+              }}
+              paint={{ "text-color": "#ffffff" }}
+            />
+            <Layer
+              id="trip-unclustered"
+              type="circle"
+              filter={["!", ["has", "point_count"]]}
+              paint={{
+                "circle-color": accentColor,
+                "circle-radius": 7,
+                "circle-stroke-width": 2.5,
+                "circle-stroke-color": "#ffffff",
+              }}
+            />
+          </Source>
+        )}
+
         {points.map((p, i) => {
           const active = p.id === activeId || p.id === popupId;
+          if (clustered && !active) return null; // clustered mode: only the selected point gets a DOM marker
           return (
             <Marker
               key={p.id}

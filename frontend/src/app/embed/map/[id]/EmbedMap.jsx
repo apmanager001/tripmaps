@@ -1,4 +1,5 @@
 "use client";
+import { photoSrc } from "@/lib/photos";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, MapPin, Lock } from "lucide-react";
@@ -94,7 +95,7 @@ export default function EmbedMap({ id, theme, showList, autoReplay }) {
                     <span className="text-[10px] font-bold text-base-content/50 w-4 shrink-0">{i + 1}</span>
                     {ph ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={ph.thumbnailUrl || ph.s3Url} alt="" className="w-9 h-9 rounded-lg object-cover shrink-0" />
+                      <img src={photoSrc(ph, "thumb")} alt="" className="w-9 h-9 rounded-lg object-cover shrink-0" />
                     ) : (
                       <span className="w-9 h-9 rounded-lg bg-base-200 shrink-0" />
                     )}

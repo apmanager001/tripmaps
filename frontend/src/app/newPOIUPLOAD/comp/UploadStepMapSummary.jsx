@@ -7,6 +7,7 @@ import { ArrowLeft, Globe, Lock, Rocket, CheckCircle2, Share2, MapPin, Images, C
 import { mapApi, poiApi } from "@/lib/api";
 import TripMap from "@/components/maps/TripMap";
 import ShareMapDialog from "@/components/ShareMapDialog";
+import { shrinkForUpload, runPool } from "@/lib/imageResize";
 
 const fmt = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
@@ -78,22 +79,24 @@ export default function UploadStepMapSummary({
       let done = 0, failed = 0;
       setProgress({ done, total: totalPhotos, failed });
 
-      for (const place of places) {
+      // One upload job per photo; shrink in the browser, then upload 3 at a time
+      const jobs = places.flatMap((place) => {
         const poi = findCreated(place);
-        for (const photoId of place.photoIds) {
-          const photo = photosById[photoId];
-          try {
-            if (!poi) throw new Error("Place not found after saving");
-            const res = await poiApi.uploadPhoto(poi._id, photo.file, null, place.primaryId === photoId, photo.dateVisited || place.dateVisited);
-            if (res && res.success === false) throw new Error(res.message);
-          } catch (e) {
-            console.error("Photo upload failed", e);
-            failed++;
-          }
-          done++;
-          setProgress({ done, total: totalPhotos, failed });
+        return place.photoIds.map((photoId) => ({ place, poi, photo: photosById[photoId], photoId }));
+      });
+      await runPool(jobs, 3, async ({ place, poi, photo, photoId }) => {
+        try {
+          if (!poi) throw new Error("Place not found after saving");
+          const file = await shrinkForUpload(photo.file);
+          const res = await poiApi.uploadPhoto(poi._id, file, null, place.primaryId === photoId, photo.dateVisited || place.dateVisited);
+          if (res && res.success === false) throw new Error(res.message);
+        } catch (e) {
+          console.error("Photo upload failed", e);
+          failed++;
         }
-      }
+        done++;
+        setProgress({ done, total: totalPhotos, failed });
+      });
 
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
       queryClient.invalidateQueries({ queryKey: ["userAllPOIs"] });

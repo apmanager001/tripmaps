@@ -1,4 +1,5 @@
 "use client";
+import { photoSrc } from "@/lib/photos";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import Link from "next/link";
@@ -27,7 +28,8 @@ import { useAuthStore } from "../../../store/useAuthStore";
 import ProfilePictureUpload from "@/components/ProfilePictureUpload";
 import TripMap from "@/components/maps/TripMap";
 import ShareMapDialog from "@/components/ShareMapDialog";
-import { legacyApi, mapApi, poiApi, socialApi, userApi } from "@/lib/api";
+import { mapApi, socialApi, userApi } from "@/lib/api";
+import { useMyPlaces } from "@/hooks/useMyPlaces";
 import { dashboardHref } from "@/lib/navigation";
 
 const getBadge = (count) => {
@@ -45,7 +47,7 @@ const getBadge = (count) => {
 
 const photoOf = (poi) => {
   const ph = poi?.photos?.find((p) => p?.isPrimary) || poi?.photos?.[0];
-  return ph?.thumbnailUrl || ph?.s3Url || null;
+  return photoSrc(ph, "card");
 };
 
 function Stat({ icon: Icon, label, value }) {
@@ -199,34 +201,9 @@ export default function Dashsection3() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["dashboardData", userId],
-    queryFn: () => legacyApi.getDashboard(userId),
-    enabled: !!userId,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const { user: userInfo, maps = [], friends = [] } = data || {};
-  const mapIds = (Array.isArray(maps) ? maps : []).map((m) => m._id).join(",");
-
-  const { data: allPOIs = [], isLoading: poisLoading } = useQuery({
-    queryKey: ["userAllPOIs", userId, mapIds],
-    queryFn: async () => {
-      const results = await Promise.all(
-        maps.map(async (map) => {
-          try {
-            const res = await poiApi.getPOIsByMap(map._id);
-            return res.success ? res.data || [] : [];
-          } catch {
-            return [];
-          }
-        })
-      );
-      return results.flat();
-    },
-    enabled: !!userId && maps.length > 0,
-    staleTime: 5 * 60 * 1000,
-  });
+  const { dashboard: data, maps, pois: allPOIs, isLoading: poisLoading, error } = useMyPlaces();
+  const isLoading = !data && !error;
+  const { user: userInfo, friends = [] } = data || {};
 
   const { data: bookmarkedMaps = [], isLoading: bookmarksLoading } = useQuery({
     queryKey: ["bookmarkedMaps", userId],

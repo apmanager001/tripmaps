@@ -27,6 +27,12 @@ const photoSchema = new Schema(
       required: false, // Make it optional for existing photos
     },
 
+    // ~800px "card" size used by cards, mosaics and previews (optional for older photos)
+    mediumKey: {
+      type: String,
+      required: false,
+    },
+
     s3Bucket: {
       type: String,
       required: [true, "S3 bucket is required"],

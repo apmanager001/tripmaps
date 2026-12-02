@@ -5,6 +5,7 @@ const {
   upload,
   processImage,
   createThumbnail,
+  createMedium,
   uploadProcessedImage,
   deleteImage,
   extractExifData,
@@ -65,27 +66,24 @@ const uploadPhoto = async (req, res) => {
       // Process image (no cropping - preserving aspect ratio)
       const processedBuffer = await processImage(file.buffer);
 
-      // Create thumbnail
-      const thumbnailBuffer = await createThumbnail(processedBuffer);
+      // Create thumbnail and medium ("card") sizes in parallel
+      const [thumbnailBuffer, mediumBuffer] = await Promise.all([
+        createThumbnail(processedBuffer),
+        createMedium(processedBuffer),
+      ]);
 
       // Generate filenames with proper extensions
       const originalName = file.originalname || `photo-${Date.now()}.jpg`;
       const processedFileName = generateFileName(originalName, "processed-");
       const thumbnailFileName = generateFileName(originalName, "thumb-");
+      const mediumFileName = generateFileName(originalName, "medium-");
 
-      // Upload processed image
-      const processedUpload = await uploadProcessedImage(
-        processedBuffer,
-        processedFileName,
-        "processed"
-      );
-
-      // Upload thumbnail
-      const thumbnailUpload = await uploadProcessedImage(
-        thumbnailBuffer,
-        thumbnailFileName,
-        "thumbnails"
-      );
+      // Upload all three sizes in parallel
+      const [processedUpload, thumbnailUpload, mediumUpload] = await Promise.all([
+        uploadProcessedImage(processedBuffer, processedFileName, "processed"),
+        uploadProcessedImage(thumbnailBuffer, thumbnailFileName, "thumbnails"),
+        uploadProcessedImage(mediumBuffer, mediumFileName, "medium"),
+      ]);
 
       // Determine date_visited: prioritize provided date, then EXIF date, then current date
       let photoDateVisited = new Date();
@@ -104,6 +102,7 @@ const uploadPhoto = async (req, res) => {
         user_id: userId,
         s3Key: processedUpload.s3Key,
         thumbnailKey: thumbnailUpload.s3Key,
+        mediumKey: mediumUpload.s3Key,
         s3Bucket: processedUpload.s3Bucket,
         s3Url: processedUpload.s3Url,
         originalFileName: file.originalname,
@@ -303,6 +302,9 @@ const deletePhoto = async (req, res) => {
     // Only delete thumbnail if it exists
     if (photo.thumbnailKey) {
       deletePromises.push(deleteImage(photo.thumbnailKey));
+    }
+    if (photo.mediumKey) {
+      deletePromises.push(deleteImage(photo.mediumKey));
     }
 
     await Promise.all(deletePromises);

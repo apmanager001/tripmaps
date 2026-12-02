@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { legacyApi, poiApi } from "@/lib/api";
+import { legacyApi, poiApi, myPlacesApi } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 
 /**
@@ -23,6 +23,14 @@ export function useMyPlaces() {
   const places = useQuery({
     queryKey: ["userAllPOIs", userId, mapIds],
     queryFn: async () => {
+      // One request for everything (newer backends)…
+      try {
+        const res = await myPlacesApi.list();
+        if (res?.success) return res.data || [];
+      } catch (e) {
+        if (e?.status && e.status !== 404) throw e;
+      }
+      // …or one request per map (older backends)
       const results = await Promise.all(
         maps.map(async (map) => {
           try {

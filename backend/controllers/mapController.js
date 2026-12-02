@@ -14,6 +14,8 @@ const { deleteImage } = require("../services/s3Service");
 const mongoose = require("mongoose");
 const { createLikeAlert } = require("./alertController");
 const { generatePresignedUrlsForPhotos } = require("../helpers/photoHelpers");
+const { hydratePOIs } = require("../helpers/poiHydrate");
+const { attachMapCovers } = require("../helpers/mapCovers");
 
 // Helper function to create a new POI
 const createNewPOI = async (coord, mapId, userId) => {
@@ -160,65 +162,9 @@ const getMap = async (req, res) => {
       });
     }
 
-    // Get POIs for this map with photos and tags
-    const pois = await POI.find({ map_id: id }).sort({ createdAt: 1 });
-
-    // Get photos and tags for each POI, and generate presigned URLs
-    const poisWithPhotosAndTags = await Promise.all(
-      pois.map(async (poi) => {
-        // Get photos for this POI
-        const PhotoModel = require("../model/photo");
-
-        // Try different approaches to find photos
-        let photos = await PhotoModel.find({ poi_id: poi._id })
-          .sort({ isPrimary: -1, createdAt: -1 })
-          .select(
-            "s3Key thumbnailKey isPrimary created_at date_visited user_id"
-          );
-
-        // If no photos found, try with string ID
-        if (photos.length === 0) {
-          photos = await PhotoModel.find({ poi_id: poi._id.toString() })
-            .sort({ isPrimary: -1, createdAt: -1 })
-            .select(
-              "s3Key thumbnailKey isPrimary created_at date_visited user_id"
-            );
-        }
-
-        // Generate presigned URLs for photos using the helper
-        const photosWithUrls = await generatePresignedUrlsForPhotos(photos);
-
-        // Get tags for this POI
-        const poiTags = await POITag.find({ poi_id: poi._id }).populate(
-          "tag_id",
-          "name"
-        );
-
-        const result = {
-          ...poi.toObject(),
-          photos: photosWithUrls,
-          tags: poiTags.map((pt) => pt.tag_id),
-          likesCount: poi.likes ? poi.likes.length : 0,
-        };
-
-        return result;
-      })
-    );
-
-    // Check POI likes for current user
-    let poisWithLikes = poisWithPhotosAndTags;
-    if (userId) {
-      const poiLikes = await POILike.find({
-        poi_id: { $in: pois.map((p) => p._id) },
-        user_id: userId,
-      });
-      const likedPoiIds = poiLikes.map((like) => like.poi_id.toString());
-
-      poisWithLikes = poisWithPhotosAndTags.map((poi) => ({
-        ...poi,
-        isLiked: likedPoiIds.includes(poi._id.toString()),
-      }));
-    }
+    // Get POIs for this map with photos, tags and like status (batched: a few queries total)
+    const pois = await POI.find({ map_id: id }).sort({ created_at: 1 });
+    const poisWithLikes = await hydratePOIs(pois, { userId });
 
     // Increment view count if not the owner
     // (?preview=1 is used by link previews, embeds' metadata and SEO fetches – not a real view)
@@ -471,7 +417,7 @@ const deleteMap = async (req, res) => {
     if (poiIds.length > 0) {
       try {
         const photos = await Photo.find({ poi_id: { $in: poiIds } }).select(
-          "s3Key thumbnailKey"
+          "s3Key thumbnailKey mediumKey"
         );
 
         const deletePromises = [];
@@ -481,6 +427,14 @@ const deleteMap = async (req, res) => {
               deleteImage(p.s3Key).catch((err) => {
                 console.error("Failed to delete S3 key:", p.s3Key, err);
                 return null; // swallow error so other deletes continue
+              })
+            );
+          }
+          if (p.mediumKey) {
+            deletePromises.push(
+              deleteImage(p.mediumKey).catch((err) => {
+                console.error("Failed to delete medium key:", p.mediumKey, err);
+                return null;
               })
             );
           }
@@ -665,53 +619,8 @@ const getPopularMaps = async (req, res) => {
       .sort({ likes: -1 })
       .limit(6);
 
-    // Populate POIs with photos for each map
-    const mapsWithPOIs = await Promise.all(
-      popularMaps.map(async (map) => {
-        // Get total POI count for this map
-        const totalPOICount = await POI.countDocuments({ map_id: map._id });
-
-        // Get total photo count for this map by counting photos in Photo collection
-        const Photo = require("../model/photo");
-        const poiIds = await POI.find({ map_id: map._id }).distinct("_id");
-        const totalPhotoCount =
-          poiIds.length > 0
-            ? await Photo.countDocuments({
-                poi_id: { $in: poiIds },
-              })
-            : 0;
-
-        const pois = await POI.find({ map_id: map._id })
-          .populate({
-            path: "photos",
-            options: { sort: { isPrimary: -1, created_at: 1 } },
-          })
-          .limit(4); // Limit to 4 POIs for thumbnail display
-
-        // Generate presigned URLs for photos in each POI
-        const poisWithPresignedUrls = await Promise.all(
-          pois.map(async (poi) => {
-            if (poi.photos && poi.photos.length > 0) {
-              const photosWithUrls = await generatePresignedUrlsForPhotos(
-                poi.photos
-              );
-              return {
-                ...poi.toObject(),
-                photos: photosWithUrls,
-              };
-            }
-            return poi.toObject();
-          })
-        );
-
-        return {
-          ...map.toObject(),
-          pois: poisWithPresignedUrls,
-          totalPOICount,
-          totalPhotoCount,
-        };
-      })
-    );
+    // Cover photos + counts for all maps in a fixed number of queries
+    const mapsWithPOIs = await attachMapCovers(popularMaps);
 
     // Check bookmark status for current user
     let mapsWithBookmarks = mapsWithPOIs;
@@ -867,31 +776,11 @@ const searchMapsByArea = async (req, res) => {
     const maps = await Map.find({ _id: { $in: rankedIds } }).populate("user_id", "username");
     const byId = Object.fromEntries(maps.map((m) => [m._id.toString(), m]));
 
-    const results = await Promise.all(
-      rankedIds
-        .filter((id) => byId[id])
-        .map(async (id) => {
-          const map = byId[id];
-          const [totalPOICount, coverPOIs] = await Promise.all([
-            POI.countDocuments({ map_id: id }),
-            POI.find({ map_id: id })
-              .populate({ path: "photos", options: { sort: { isPrimary: -1, created_at: 1 } } })
-              .limit(4),
-          ]);
-          const poisWithUrls = await Promise.all(
-            coverPOIs.map(async (poi) => ({
-              ...poi.toObject(),
-              photos: poi.photos?.length ? await generatePresignedUrlsForPhotos(poi.photos) : [],
-            }))
-          );
-          return {
-            ...map.toObject(),
-            pois: poisWithUrls,
-            totalPOICount,
-            placesInView: counts.get(id),
-          };
-        })
-    );
+    const ordered = rankedIds.filter((id) => byId[id]).map((id) => byId[id]);
+    const results = (await attachMapCovers(ordered)).map((m) => ({
+      ...m,
+      placesInView: counts.get(m._id.toString()),
+    }));
 
     // Lightweight pins for the map (only places from the returned maps)
     const keep = new Set(rankedIds);
@@ -917,8 +806,26 @@ const searchMapsByArea = async (req, res) => {
   }
 };
 
+// GET /me/places – every place on every map the logged-in user owns (private ones included),
+// with photos and tags. Replaces one request per map from the dashboard.
+const getMyPlaces = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const maps = await Map.find({ user_id: userId }).select("_id").lean();
+    const pois = await POI.find({ map_id: { $in: maps.map((m) => m._id) } })
+      .sort({ created_at: 1 })
+      .lean();
+    const data = await hydratePOIs(pois, { userId });
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error("Error fetching user's places:", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
 module.exports = {
   createMap,
+  getMyPlaces,
   searchMapsByArea,
   getMap,
   getUserMaps,

@@ -5,4 +5,8 @@ const poiTagSchema = new mongoose.Schema({
   tag_id: { type: mongoose.Schema.Types.ObjectId, ref: "Tag", required: true },
 });
 
+// Indexes for the queries this collection serves (non-unique: existing data may contain duplicates)
+poiTagSchema.index({ poi_id: 1 });
+poiTagSchema.index({ tag_id: 1 });
+
 module.exports = mongoose.model("POITag", poiTagSchema);

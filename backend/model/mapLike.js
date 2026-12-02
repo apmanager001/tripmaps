@@ -20,4 +20,8 @@ const mapLikeSchema = new mongoose.Schema(
   }
 );
 
+// Indexes for the queries this collection serves (non-unique: existing data may contain duplicates)
+mapLikeSchema.index({ map_id: 1, user_id: 1 });
+mapLikeSchema.index({ user_id: 1 });
+
 module.exports = mongoose.model("MapLike", mapLikeSchema);

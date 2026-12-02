@@ -27,4 +27,8 @@ const friendSchema = new mongoose.Schema(
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 
+// Indexes for the queries this collection serves (non-unique: existing data may contain duplicates)
+friendSchema.index({ following_user_id: 1, createdAt: -1 });
+friendSchema.index({ followed_user_id: 1 });
+
 module.exports = mongoose.model("Friend", friendSchema);

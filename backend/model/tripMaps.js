@@ -16,4 +16,9 @@ const mapSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Indexes for the queries this collection serves (non-unique: existing data may contain duplicates)
+mapSchema.index({ user_id: 1, createdAt: -1 });
+mapSchema.index({ isPrivate: 1, likes: -1 });
+mapSchema.index({ isPrivate: 1, updatedAt: -1 });
+
 module.exports = mongoose.model("Map", mapSchema);

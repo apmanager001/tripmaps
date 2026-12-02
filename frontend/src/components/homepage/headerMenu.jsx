@@ -43,6 +43,7 @@ function NotificationsMenu({ user, isAuthLoading }) {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["alertCount", user._id] });
     queryClient.invalidateQueries({ queryKey: ["alerts", user._id] });
+    queryClient.invalidateQueries({ queryKey: ["alertsPage", user._id] }); // dashboard Alerts tab
   };
 
   const markAsRead = useMutation({

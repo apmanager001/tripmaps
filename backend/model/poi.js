@@ -102,6 +102,7 @@ poiSchema.index({ user_id: 1, created_at: -1 });
 poiSchema.index({ locationName: "text" });
 poiSchema.index({ lat: 1, lng: 1 });
 poiSchema.index({ isPrivate: 1 });
+poiSchema.index({ map_id: 1, created_at: 1 }); // loading a map's places (most common query)
 
 // Virtual for photo count
 poiSchema.virtual("photoCount", {

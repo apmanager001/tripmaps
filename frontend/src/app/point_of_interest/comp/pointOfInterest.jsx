@@ -1,4 +1,5 @@
 "use client";
+import { photoSrc } from "@/lib/photos";
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -27,7 +28,7 @@ import WishlistButton from "@/components/WishlistButton";
 import { distanceM } from "@/lib/grouping";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com";
-const photoUrl = (ph) => ph?.s3Url || ph?.fullUrl || ph?.thumbnailUrl || null;
+const photoUrl = (ph, size = "card") => photoSrc(ph, size);
 const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : null;
 const fmtDist = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`);
@@ -174,7 +175,7 @@ const PointOfInterest = ({ poiId }) => {
                   aria-label={`Open photo ${i + 1}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photoUrl(ph)} alt={`${poi.locationName} photo ${i + 1}`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                  <img src={photoUrl(ph, i === 0 ? "full" : "card")} alt={`${poi.locationName} photo ${i + 1}`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                 </button>
               ))}
             </div>

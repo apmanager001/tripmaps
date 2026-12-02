@@ -23,9 +23,21 @@ exports.subscribe = async (req, res) => {
 // GET /newsletter
 exports.getAllNewsletter = async (req, res) => {
   try {
-    const newsletters = await Newsletter.find({});
+    const newsletters = await Newsletter.find({}).sort({ createdAt: -1 });
     res.status(200).json(newsletters);
   } catch (error) {
     res.status(500).json({ error: "Server error" });
+  }
+};
+
+
+// DELETE /newsletter/:id (admin)
+exports.deleteSubscriber = async (req, res) => {
+  try {
+    const removed = await Newsletter.findByIdAndDelete(req.params.id);
+    if (!removed) return res.status(404).json({ success: false, message: "Subscriber not found" });
+    res.json({ success: true, message: "Subscriber removed" });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Server error" });
   }
 };

@@ -11,7 +11,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const photos = [...(poi.photos || [])]
     .sort((a: { isPrimary?: boolean }, b: { isPrimary?: boolean }) => Number(!!b.isPrimary) - Number(!!a.isPrimary))
-    .map((p: { thumbnailUrl?: string; s3Url?: string }) => p.thumbnailUrl || p.s3Url)
+    .map((p: { mediumUrl?: string; thumbnailUrl?: string; s3Url?: string }) => p.mediumUrl || p.s3Url || p.thumbnailUrl)
     .filter(Boolean) as string[];
   const mapName = typeof poi.map_id === "object" ? poi.map_id?.mapName : null;
   const date = poi.date_visited

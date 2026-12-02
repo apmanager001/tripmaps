@@ -2,13 +2,15 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    domains: ["localhost"],
+    // Only our own photo storage may be optimized through /_next/image.
+    // (Previously "**" allowed anyone to use this server to fetch and resize any image on the web.)
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
+      { protocol: "https", hostname: "**.r2.cloudflarestorage.com" },
+      { protocol: "https", hostname: "**.r2.dev" },
+      ...(process.env.R2_PUBLIC_HOST ? [{ protocol: "https" as const, hostname: process.env.R2_PUBLIC_HOST }] : []),
     ],
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   async headers() {
     return [

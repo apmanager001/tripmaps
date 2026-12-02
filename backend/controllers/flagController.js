@@ -3,6 +3,7 @@ const Photo = require("../model/photo");
 const POI = require("../model/poi");
 const TripMaps = require("../model/tripMaps");
 const User = require("../model/user");
+const { generatePresignedUrlsForPhotos } = require("../helpers/photoHelpers");
 
 // Create a new flag
 const createFlag = async (req, res) => {
@@ -95,7 +96,7 @@ const getAllFlags = async (req, res) => {
     }
 
     const flags = await Flag.find(query)
-      .populate("photoId", "s3Url s3Key")
+      .populate("photoId", "s3Key thumbnailKey mediumKey poi_id")
       .populate("flaggedBy", "username email")
       .populate("photoOwner", "username email")
       .populate("poiId", "locationName")
@@ -108,11 +109,20 @@ const getAllFlags = async (req, res) => {
 
     const total = await Flag.countDocuments(query);
 
+    // Attach signed URLs so the admin UI can show the reported photo directly
+    const photos = await generatePresignedUrlsForPhotos(flags.map((f) => f.photoId).filter(Boolean));
+    const byId = Object.fromEntries(photos.map((p) => [p._id.toString(), p]));
+    const data = flags.map((f) => {
+      const o = f.toObject();
+      if (o.photoId?._id) o.photoId = byId[o.photoId._id.toString()] || o.photoId;
+      return o;
+    });
+
     res.json({
       success: true,
-      data: flags,
+      data,
       totalPages: Math.ceil(total / limit),
-      currentPage: page,
+      currentPage: parseInt(page),
       total,
     });
   } catch (error) {
@@ -175,7 +185,7 @@ const getFlagsByUser = async (req, res) => {
     const { page = 1, limit = 20 } = req.query;
 
     const flags = await Flag.find({ flaggedBy: userId })
-      .populate("photoId", "s3Url s3Key")
+      .populate("photoId", "s3Key thumbnailKey mediumKey poi_id")
       .populate("photoOwner", "username")
       .populate("poiId", "locationName")
       .populate("mapId", "mapName")

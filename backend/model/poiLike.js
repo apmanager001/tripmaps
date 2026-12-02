@@ -20,4 +20,8 @@ const poiLikeSchema = new mongoose.Schema(
   }
 );
 
+// Indexes for the queries this collection serves (non-unique: existing data may contain duplicates)
+poiLikeSchema.index({ poi_id: 1, user_id: 1 });
+poiLikeSchema.index({ user_id: 1 });
+
 module.exports = mongoose.model("POILike", poiLikeSchema);

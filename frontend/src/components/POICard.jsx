@@ -1,4 +1,5 @@
 "use client";
+import { photoSrc } from "@/lib/photos";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -179,7 +180,7 @@ const POICard = ({
     ? poi.photos.find((p) => p?.isPrimary) || poi.photos[0]
     : null;
   const imageUrl = primaryOrFirstPhoto
-    ? primaryOrFirstPhoto?.s3Url || primaryOrFirstPhoto?.fullUrl
+    ? photoSrc(primaryOrFirstPhoto, "card")
     : null;
 
   const overlayBtn =
@@ -214,6 +215,9 @@ const POICard = ({
                 alt={poi.locationName}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy"
+                // Photos are already resized/compressed on upload and served from R2 with
+                // long-lived caching; re-optimizing them on our server only adds cost.
+                unoptimized
               />
               <button
                 type="button"

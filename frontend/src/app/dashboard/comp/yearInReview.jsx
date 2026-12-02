@@ -1,4 +1,5 @@
 "use client";
+import { photoSrc } from "@/lib/photos";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
@@ -26,7 +27,7 @@ const nf = new Intl.NumberFormat();
 const fmt = (t) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 const cover = (p) => {
   const ph = p?.photos?.find((x) => x.isPrimary) || p?.photos?.[0];
-  return ph?.thumbnailUrl || ph?.s3Url || null;
+  return photoSrc(ph, "card");
 };
 
 function Stat({ icon: Icon, value, label, hint }) {

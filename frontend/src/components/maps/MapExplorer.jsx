@@ -1,4 +1,5 @@
 "use client";
+import { photoSrc } from "@/lib/photos";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, SkipBack, SkipForward, X, Clapperboard, CalendarDays } from "lucide-react";
 import TripMap from "./TripMap";
@@ -98,7 +99,7 @@ export default function MapExplorer({ pois = [], focusId = null, onSelect, class
   };
 
   const photo = current?.photos?.find((p) => p.isPrimary) || current?.photos?.[0];
-  const photoUrl = photo?.thumbnailUrl || photo?.s3Url;
+  const photoUrl = photoSrc(photo, "card");
   const t = current ? poiDate(current) : null;
   const dayN = t != null && firstT != null ? Math.floor((t - firstT) / 86400000) + 1 : null;
 

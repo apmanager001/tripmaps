@@ -37,6 +37,10 @@ const UNIVERSAL_WIDTH = 800;
 const UNIVERSAL_HEIGHT = 600;
 const THUMBNAIL_WIDTH = 200;
 const THUMBNAIL_HEIGHT = 150;
+const MEDIUM_MAX = 800; // longest side of the "card" size
+
+// Object keys are unique per upload and never overwritten, so they can be cached forever
+const IMMUTABLE_CACHE = "public, max-age=31536000, immutable";
 
 // Custom storage for multer to work with R2
 const customStorage = multer.memoryStorage();
@@ -123,6 +127,20 @@ const createThumbnail = async (imageBuffer) => {
   }
 };
 
+// Medium "card" size: fits within 800×800, keeps aspect ratio, never upscales
+const createMedium = async (imageBuffer) => {
+  try {
+    return await sharp(imageBuffer)
+      .rotate()
+      .resize(MEDIUM_MAX, MEDIUM_MAX, { fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 72, progressive: true, mozjpeg: true, chromaSubsampling: "4:2:0" })
+      .toBuffer();
+  } catch (error) {
+    console.error("Error creating medium image:", error);
+    throw new Error("Failed to create medium image");
+  }
+};
+
 // Upload processed image to R2
 const uploadProcessedImage = async (
   imageBuffer,
@@ -138,6 +156,7 @@ const uploadProcessedImage = async (
       Key: key,
       Body: imageBuffer,
       ContentType: "image/jpeg",
+      CacheControl: IMMUTABLE_CACHE,
       ACL: "public-read",
       Metadata: {
         "processed-at": new Date().toISOString(),
@@ -258,7 +277,9 @@ module.exports = {
   upload,
   processImage,
   createThumbnail,
+  createMedium,
   uploadProcessedImage,
+  IMMUTABLE_CACHE,
   deleteImage,
   getSignedUrl,
   extractExifData,

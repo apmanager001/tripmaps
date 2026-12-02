@@ -17,4 +17,7 @@ const mapCommentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Indexes for the queries this collection serves (non-unique: existing data may contain duplicates)
+mapCommentSchema.index({ map_id: 1, createdAt: -1 });
+
 module.exports = mongoose.model("MapComment", mapCommentSchema);

@@ -1146,3 +1146,51 @@ export const areaApi = {
       `/maps/search/area?minLat=${b.minLat}&maxLat=${b.maxLat}&minLng=${b.minLng}&maxLng=${b.maxLng}&limit=${limit}`
     ),
 };
+
+// ===== The logged-in user's places across all their maps =====
+export const myPlacesApi = {
+  list: async (): Promise<ApiResponse<POI[]>> => apiRequest<ApiResponse<POI[]>>("/me/places"),
+};
+
+// ===== Admin panel =====
+// Loosely typed on purpose: several older admin endpoints return non-standard shapes.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export type BroadcastAudience = "users" | "subscribers" | "both";
+
+export const adminPanelApi = {
+  overview: () => apiRequest<any>("/admin/overview"),
+  audiences: () => apiRequest<any>("/admin/email/audiences"),
+  broadcast: (data: { subject: string; htmlContent: string; audience: BroadcastAudience }) =>
+    apiRequest<any>("/admin/send-email", { method: "POST", body: JSON.stringify(data) }),
+
+  flags: (params: { status?: string; page?: number; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params.status) q.set("status", params.status);
+    q.set("page", String(params.page || 1));
+    q.set("limit", String(params.limit || 12));
+    return apiRequest<any>(`/flags?${q}`);
+  },
+  setFlagStatus: (flagId: string, status: string, adminNotes = "") =>
+    apiRequest<any>(`/flags/${flagId}/status`, { method: "PUT", body: JSON.stringify({ status, adminNotes }) }),
+  removeReportedPhoto: (photoId: string, notes = "") =>
+    apiRequest<any>(`/admin/photos/${photoId}`, { method: "DELETE", body: JSON.stringify({ notes }) }),
+
+  contacts: (status = "") => apiRequest<any>(`/contact${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  setContactStatus: (id: string, status: string) =>
+    apiRequest<any>(`/contact/${id}/status`, { method: "PUT", body: JSON.stringify({ status }) }),
+  deleteContact: (id: string) => apiRequest<any>(`/contact/${id}`, { method: "DELETE" }),
+
+  users: (params: { page?: number; search?: string; role?: string; verified?: string }) => {
+    const q = new URLSearchParams({ page: String(params.page || 1), limit: "20" });
+    if (params.search) q.set("search", params.search);
+    if (params.role) q.set("role", params.role);
+    if (params.verified) q.set("verified", params.verified);
+    return apiRequest<any>(`/admin/users?${q}`);
+  },
+  setUserRole: (userId: string, role: string) =>
+    apiRequest<any>(`/admin/users/${userId}/role`, { method: "PUT", body: JSON.stringify({ role }) }),
+
+  subscribers: () => apiRequest<any>("/newsletter"),
+  deleteSubscriber: (id: string) => apiRequest<any>(`/newsletter/${id}`, { method: "DELETE" }),
+};
+/* eslint-enable @typescript-eslint/no-explicit-any */

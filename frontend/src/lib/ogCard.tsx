@@ -4,7 +4,7 @@ export const OG_SIZE = { width: 1200, height: 630 };
 const BACKEND = process.env.NEXT_PUBLIC_BACKEND || "http://localhost:5000";
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com";
 
-type Photo = { isPrimary?: boolean; thumbnailUrl?: string; s3Url?: string };
+type Photo = { isPrimary?: boolean; thumbnailUrl?: string; mediumUrl?: string; s3Url?: string };
 type Poi = { photos?: Photo[]; date_visited?: string };
 
 export async function fetchJson(path: string) {
@@ -19,7 +19,8 @@ export async function fetchJson(path: string) {
 
 export const coverOf = (poi?: Poi) => {
   const ph = poi?.photos?.find((p) => p?.isPrimary) || poi?.photos?.[0];
-  return ph?.thumbnailUrl || ph?.s3Url || null;
+  // ~800px card size is plenty for a 1200×630 collage; full size as fallback for older photos
+  return ph?.mediumUrl || ph?.s3Url || ph?.thumbnailUrl || null;
 };
 
 export function dateRange(pois: Poi[]) {

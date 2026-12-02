@@ -11,6 +11,7 @@ const {
   generatePresignedUrl,
   generatePresignedUrlsForPhotos,
 } = require("../helpers/photoHelpers");
+const { hydratePOIs } = require("../helpers/poiHydrate");
 
 // Create a new POI
 const createPOI = async (req, res) => {
@@ -293,6 +294,7 @@ const deletePOI = async (req, res) => {
           `Adding delete promise for thumbnail: ${photo.thumbnailKey}`
         );
         photoDeletePromises.push(deleteImage(photo.thumbnailKey));
+        if (photo.mediumKey) photoDeletePromises.push(deleteImage(photo.mediumKey));
       } else {
         console.log(`No thumbnail key found for photo: ${photo.s3Key}`);
       }
@@ -368,31 +370,10 @@ const getPOIsByMap = async (req, res) => {
 
     const pois = await POI.find({ map_id: mapId })
       .populate("user_id", "username")
-      .populate("photos") // Include photos for map POIs
-      .sort({ createdAt: 1 });
+      .sort({ created_at: 1 });
 
-    // Get tags for each POI, add likes count, and generate presigned URLs for photos
-    const poisWithTags = await Promise.all(
-      pois.map(async (poi) => {
-        const poiTags = await POITag.find({ poi_id: poi._id }).populate(
-          "tag_id",
-          "name"
-        );
-
-        // Generate presigned URLs for photos if they exist
-        const photosWithUrls =
-          poi.photos && Array.isArray(poi.photos)
-            ? await generatePresignedUrlsForPhotos(poi.photos)
-            : [];
-
-        return {
-          ...poi.toObject(),
-          tags: poiTags.map((pt) => pt.tag_id),
-          likesCount: poi.likes ? poi.likes.length : 0,
-          photos: photosWithUrls,
-        };
-      })
-    );
+    // Photos, tags and like counts for every POI in a few batched queries
+    const poisWithTags = await hydratePOIs(pois);
 
     res.json({
       success: true,
@@ -609,6 +590,7 @@ const searchPOIsComprehensive = async (req, res) => {
                 _id: "$$photo._id",
                 s3Key: "$$photo.s3Key",
                 thumbnailKey: "$$photo.thumbnailKey",
+                mediumKey: "$$photo.mediumKey",
                 isPrimary: "$$photo.isPrimary",
                 date_visited: "$$photo.date_visited",
                 created_at: "$$photo.created_at",
@@ -1211,6 +1193,7 @@ const getPopularPOIs = async (req, res) => {
                 _id: "$$photo._id",
                 s3Key: "$$photo.s3Key",
                 thumbnailKey: "$$photo.thumbnailKey",
+                mediumKey: "$$photo.mediumKey",
                 isPrimary: "$$photo.isPrimary",
                 date_visited: "$$photo.date_visited",
                 created_at: "$$photo.created_at",

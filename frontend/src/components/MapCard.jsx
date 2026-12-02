@@ -1,4 +1,5 @@
 "use client";
+import { photoSrc } from "@/lib/photos";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import {
@@ -14,8 +15,7 @@ import { useState, useEffect } from "react";
 import { socialApi } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 
-const photoUrl = (photo) =>
-  photo?.thumbnailUrl || photo?.s3Url || photo?.fullUrl || null;
+const photoUrl = (photo) => photoSrc(photo, "card");
 
 /** Up to 4 cover images, one per POI (primary photo first). */
 const getThumbnailImages = (map) => {
