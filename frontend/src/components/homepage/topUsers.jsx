@@ -11,9 +11,11 @@ const fetchTopUsers = async () => {
   return response.data || [];
 };
 
-export default function TopUsers() {
+export default function TopUsers({ initialData }) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["topUsers"],
+    // Seeded on the server (homepage ISR) so the links are in the HTML for search engines
+    initialData: Array.isArray(initialData) ? initialData : undefined,
     queryFn: fetchTopUsers,
     staleTime: 5 * 60 * 1000,
     retry: 2,

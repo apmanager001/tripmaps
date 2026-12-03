@@ -1,3 +1,4 @@
+const { SAFE_USER_SELECT, toPublicUser } = require("../helpers/userFields");
 const User = require("../model/user");
 const Map = require("../model/tripMaps");
 const Friend = require("../model/friends");
@@ -19,10 +20,10 @@ const getUserProfile = async (req, res) => {
     let user;
     if (isObjectId) {
       // If it's a valid ObjectId, search by _id
-      user = await User.findById(id).select("-password");
+      user = await User.findById(id).select(SAFE_USER_SELECT);
     } else {
       // If it's not an ObjectId, search by username
-      user = await User.findOne({ username: id }).select("-password");
+      user = await User.findOne({ username: id }).select(SAFE_USER_SELECT);
     }
 
     if (!user) {
@@ -86,8 +87,8 @@ const getUserProfile = async (req, res) => {
       following_user_id: user._id,
     });
 
-    // Convert user to plain object to ensure all properties are included
-    const userObject = user.toObject ? user.toObject() : user;
+    // Plain object without private fields (email, settings…) unless the viewer is this user
+    const userObject = toPublicUser(user, req.user?._id);
 
     // Manually add presigned URLs to the user object since they're not in the schema
     if (user.profilePicture?.s3Url) {
@@ -168,7 +169,7 @@ const updateUserProfile = async (req, res) => {
       id,
       { ...updateData, updated_at: Date.now() },
       { new: true, runValidators: true }
-    ).select("-password");
+    ).select(SAFE_USER_SELECT);
 
     // Send verification email if email was changed
     if (emailChanged) {
@@ -309,7 +310,7 @@ const getUserDashboard = async (req, res) => {
     }
 
     // Get user data
-    const user = await User.findById(id).select("-password");
+    const user = await User.findById(id).select(SAFE_USER_SELECT);
 
     // Get user's maps (both private and public)
     const maps = await Map.find({ user_id: id }).sort({ createdAt: -1 });
@@ -370,17 +371,17 @@ const searchUsers = async (req, res) => {
       });
     }
 
-    const searchRegex = new RegExp(q, "i");
-    const users = await User.find({
-      $or: [{ username: searchRegex }, { email: searchRegex }],
-    })
-      .select("-password")
+    // Usernames only (searching by email would let anyone look up who owns an address);
+    // input is escaped so it's matched literally
+    const searchRegex = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    const users = await User.find({ username: searchRegex })
+      .select("_id username bio profilePicture createdDate")
       .skip(skip)
       .limit(limit)
       .sort({ username: 1 });
 
     const total = await User.countDocuments({
-      $or: [{ username: searchRegex }, { email: searchRegex }],
+      username: searchRegex,
     });
 
     res.json({

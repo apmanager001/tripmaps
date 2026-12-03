@@ -8,7 +8,7 @@ async function getPlace(id) {
     if (!res.ok) return null;
     const data = await res.json();
     const poi = data?.data?.poi;
-    return data?.success && poi && !poi.isPrivate ? poi : null;
+    return data?.success && poi && !poi.isPrivate ? { ...poi, __raw: data } : null;
   } catch (error) {
     console.error("Error fetching place for SEO:", error);
     return null;
@@ -61,7 +61,8 @@ export default async function POIPage({ params }) {
           ]}
         />
       )}
-      <PointOfInterest poiId={id} />
+      {/* Public places render on the server with their data, so the content is in the HTML */}
+      <PointOfInterest poiId={id} initialData={poi?.__raw || null} />
     </>
   );
 }

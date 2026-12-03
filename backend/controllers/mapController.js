@@ -538,73 +538,52 @@ const toggleMapPrivacy = async (req, res) => {
 
 // Search maps
 const searchMaps = async (req, res) => {
+  // Browse/search public maps for Explore.
+  // GET /maps/search?q=&sort=popular|recent|views&page=&limit=
+  // q is optional; when given it matches map names and the names of places on the map.
   try {
-    const { q } = req.query;
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(48, Math.max(1, parseInt(req.query.limit) || 12));
     const skip = (page - 1) * limit;
+    const sortKey = ["popular", "recent", "views"].includes(req.query.sort) ? req.query.sort : "popular";
     const currentUserId = req.user?._id;
 
-    if (!q || q.trim().length < 2) {
-      return res.status(400).json({
-        success: false,
-        message: "Search query must be at least 2 characters",
-      });
+    const filter = { isPrivate: false };
+    if (q.length >= 2) {
+      // Escape user input so it's matched literally (no regex injection / catastrophic patterns)
+      const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      const mapIdsFromPlaces = await POI.distinct("map_id", { locationName: rx, isPrivate: { $ne: true } });
+      filter.$or = [{ mapName: rx }, { _id: { $in: mapIdsFromPlaces } }];
     }
 
-    const searchRegex = new RegExp(q, "i");
-    const maps = await Map.find({
-      mapName: searchRegex,
-      isPrivate: false,
-    })
-      .populate("user_id", "username")
-      .skip(skip)
-      .limit(limit)
-      .sort({ createdAt: -1 });
-      
-    // Check bookmark status for current user
-    let mapsWithBookmarks = maps;
-    if (currentUserId) {
-      const bookmarks = await Bookmark.find({
-        user_id: currentUserId,
-        map_id: { $in: maps.map((m) => m._id) },
-      });
-      const bookmarkedMapIds = bookmarks.map((b) => b.map_id.toString());
+    const sort =
+      sortKey === "recent" ? { createdAt: -1 } : sortKey === "views" ? { views: -1, createdAt: -1 } : { likes: -1, views: -1, createdAt: -1 };
 
-      mapsWithBookmarks = maps.map((map) => ({
-        ...map.toObject(),
-        isBookmarked: bookmarkedMapIds.includes(map._id.toString()),
-      }));
-    } else {
-      mapsWithBookmarks = maps.map((map) => ({
-        ...map.toObject(),
-        isBookmarked: false,
-      }));
+    const [maps, total] = await Promise.all([
+      Map.find(filter).populate("user_id", "username").sort(sort).skip(skip).limit(limit),
+      Map.countDocuments(filter),
+    ]);
+
+    const withCovers = await attachMapCovers(maps);
+
+    let bookmarked = new Set();
+    if (currentUserId && maps.length) {
+      const bookmarks = await Bookmark.find({ user_id: currentUserId, map_id: { $in: maps.map((m) => m._id) } }).select("map_id").lean();
+      bookmarked = new Set(bookmarks.map((b) => b.map_id.toString()));
     }
 
-    const total = await Map.countDocuments({
-      mapName: searchRegex,
-      isPrivate: false,
-    });
-
+    const pages = Math.max(1, Math.ceil(total / limit));
     res.json({
       success: true,
       data: {
-        maps: mapsWithBookmarks,
-        pagination: {
-          page,
-          limit,
-          total,
-          pages: Math.ceil(total / limit),
-        },
+        maps: withCovers.map((m) => ({ ...m, isBookmarked: bookmarked.has(m._id.toString()) })),
+        pagination: { page, limit, total, pages, totalPages: pages },
       },
     });
   } catch (error) {
     console.error("Error searching maps:", error);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
 

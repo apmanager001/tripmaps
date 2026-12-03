@@ -1,4 +1,5 @@
 const User = require("../model/user.js");
+const { SAFE_USER_SELECT } = require("../helpers/userFields");
 const MapModel = require("../model/tripMaps");
 const POI = require("../model/poi");
 const Photo = require("../model/photo");
@@ -235,7 +236,7 @@ const getAllUsers = async (req, res) => {
 
     // Get users with pagination
     const users = await User.find(query)
-      .select("-password -emailVerificationToken -emailVerificationExpires")
+      .select(SAFE_USER_SELECT)
       .sort({ createdDate: -1, _id: -1 })
       .skip(skip)
       .limit(limit);
@@ -292,7 +293,7 @@ const updateUserRole = async (req, res) => {
       userId,
       { role },
       { new: true, runValidators: true }
-    ).select("-password");
+    ).select(SAFE_USER_SELECT);
 
     if (!user) {
       return res.status(404).json({

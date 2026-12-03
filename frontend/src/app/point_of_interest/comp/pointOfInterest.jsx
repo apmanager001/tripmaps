@@ -33,7 +33,7 @@ const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : null;
 const fmtDist = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`);
 
-const PointOfInterest = ({ poiId }) => {
+const PointOfInterest = ({ poiId, initialData = null }) => {
   const [mapsPage, setMapsPage] = useState(1);
   const [activeNearby, setActiveNearby] = useState(null);
   const { openPhotoGallery } = usePOIStore();
@@ -45,6 +45,8 @@ const PointOfInterest = ({ poiId }) => {
     queryFn: () => poiApi.getPOI(poiId),
     enabled: !!poiId,
     staleTime: 5 * 60 * 1000,
+    initialData: initialData || undefined,
+    initialDataUpdatedAt: 0, // refetch on mount (e.g. this visitor's like state)
   });
 
   const poi = poiData?.data?.poi || poiData?.poi || null;

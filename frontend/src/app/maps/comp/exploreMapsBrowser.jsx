@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   Search,
@@ -20,13 +19,12 @@ import Link from "next/link";
 import { CardSkeleton } from "@/components/homepage/SectionHeader";
 import AreaSearch from "./AreaSearch";
 
-export default function ExploreMapsBrowser() {
-  const searchParams = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") || "");
+export default function ExploreMapsBrowser({ initialData = null, initialQuery = "" }) {
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortBy, setSortBy] = useState("popular"); // "popular", "recent", "views"
   const [viewMode, setViewMode] = useState("grid"); // "grid", "list"
   const [page, setPage] = useState(1);
-  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery.trim().length >= 2 ? initialQuery.trim() : "");
 
   // Debounce search query
   useEffect(() => {
@@ -54,53 +52,25 @@ export default function ExploreMapsBrowser() {
   } = useQuery({
     queryKey: ["exploreMaps", debouncedQuery, sortBy, page],
     queryFn: async () => {
-      if (debouncedQuery.trim()) {
-        // Search for maps
-        const response = await fetch(
-          `${
-            process.env.NEXT_PUBLIC_BACKEND
-          }/maps/search?q=${encodeURIComponent(
-            debouncedQuery
-          )}&page=${page}&limit=12&sort=${sortBy}`,
-          {
-            credentials: "include",
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to search maps");
-        }
-
-        return await response.json();
-      } else {
-        // Get popular/recent maps
-        const endpoint =
-          sortBy === "popular" ? "/maps/popular" : "/maps/search";
-        const queryParams = new URLSearchParams({
-          page: page.toString(),
-          limit: "12",
-          sort: sortBy,
-        });
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_BACKEND}${endpoint}?${queryParams}`,
-          {
-            credentials: "include",
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch maps");
-        }
-
-        return await response.json();
-      }
+      // One endpoint for browsing and searching; the search term is optional
+      const qs = new URLSearchParams({ page: String(page), limit: "12", sort: sortBy });
+      if (debouncedQuery.trim()) qs.set("q", debouncedQuery.trim());
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}/maps/search?${qs}`, {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to load maps");
+      return await response.json();
     },
+    // Server-rendered first page (default view) so the list is in the HTML for search engines
+    initialData:
+      initialData && debouncedQuery === (initialQuery.trim().length >= 2 ? initialQuery.trim() : "") && sortBy === "popular" && page === 1
+        ? initialData
+        : undefined,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const maps = mapsData?.data?.maps || mapsData?.data || [];
-  const totalPages = mapsData?.data?.pagination?.totalPages || 1;
+  const totalPages = mapsData?.data?.pagination?.totalPages || mapsData?.data?.pagination?.pages || 1;
 
   const handleSearch = (e) => {
     e.preventDefault();

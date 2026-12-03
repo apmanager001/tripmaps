@@ -1,3 +1,4 @@
+const { SAFE_USER_SELECT, toPublicUser } = require("../helpers/userFields");
 const User = require("../model/user");
 const {
   upload,
@@ -104,7 +105,7 @@ const uploadProfilePictureController = async (req, res) => {
           },
         },
         { new: true }
-      ).select("-password"); // Don't return password
+      ).select(SAFE_USER_SELECT); // Don't return password
 
       // Generate presigned URLs for the response
       let userWithPresignedUrls = updatedUser.toObject();
@@ -217,7 +218,7 @@ const deleteProfilePictureController = async (req, res) => {
         },
       },
       { new: true }
-    ).select("-password");
+    ).select(SAFE_USER_SELECT);
 
     res.json({
       success: true,
@@ -247,7 +248,7 @@ const getUserProfile = async (req, res) => {
 
     console.log("Looking for user with ID:", userId);
 
-    const user = await User.findById(userId).select("-password");
+    const user = await User.findById(userId).select(SAFE_USER_SELECT);
     console.log("Found user:", user ? "Yes" : "No");
 
     if (!user) {
@@ -297,7 +298,8 @@ const getUserProfile = async (req, res) => {
     res.json({
       success: true,
       data: {
-        user,
+        // Private fields only for the user themselves
+        user: toPublicUser(user, requestingUserId),
       },
     });
   } catch (error) {
@@ -321,7 +323,7 @@ const updateUserProfile = async (req, res) => {
 
     const updatedUser = await User.findByIdAndUpdate(userId, updateData, {
       new: true,
-    }).select("-password");
+    }).select(SAFE_USER_SELECT);
 
     res.json({
       success: true,

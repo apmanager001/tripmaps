@@ -15,7 +15,7 @@ async function getMap(id: string) {
     });
     if (!res.ok) return null;
     const data = await res.json();
-    return data?.success && data.data?.map ? { map: data.data.map, pois: data.data.pois || [] } : null;
+    return data?.success && data.data?.map ? { map: data.data.map, pois: data.data.pois || [], raw: data } : null;
   } catch (error) {
     console.error("Error fetching map for SEO:", error);
     return null;
@@ -53,7 +53,8 @@ export default async function MapPage({ params }: MapPageProps) {
           ]}
         />
       )}
-      <IndividualMap id={id} />
+      {/* Public maps render on the server with their data, so the content is in the HTML */}
+      <IndividualMap id={id} initialData={data && !data.map.isPrivate ? data.raw : null} />
     </>
   );
 }

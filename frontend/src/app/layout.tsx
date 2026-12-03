@@ -66,15 +66,13 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7" />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141b26" />
-        {/* Google tag (gtag.js) */}
-        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-85N88R6TMT"></Script>
-        <Script id="google-analytics">
-          {`window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-
-          gtag('config', 'G-85N88R6TMT');`}
-        </Script>
+        {/* Umami analytics (privacy-friendly, cookieless) */}
+        <Script
+          defer
+          src="https://umami.coupgroup.com/stats.js"
+          data-website-id="e2bf59e5-95cb-48f1-9808-c3e3bb9f255e"
+          strategy="afterInteractive"
+        />
         {/* Site-wide structured data */}
         <script
           type="application/ld+json"

@@ -45,7 +45,7 @@ async function fetchProfileData(id) {
     throw error;
   }
 }
-export default function Profile({ id }) {
+export default function Profile({ id, initialData = null }) {
   const queryClient = useQueryClient();
   const currentUser = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -56,6 +56,8 @@ export default function Profile({ id }) {
     queryFn: () => fetchProfileData(id),
     enabled: !!id,
     staleTime: 5 * 60 * 1000,
+    initialData: initialData || undefined,
+    initialDataUpdatedAt: 0, // refetch on mount (bookmark/follow state for this visitor)
   });
 
   // Compute userId (may be undefined on first render) and call visited countries hook

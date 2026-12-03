@@ -10,14 +10,33 @@ import { generateMetadata, seoConfigs } from "@/lib/seo";
 
 export const metadata: Metadata = generateMetadata(seoConfigs.home);
 
-export default function Home() {
+// Popular content is re-fetched at most every 5 minutes
+export const revalidate = 300;
+
+async function getList(path: string) {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${path}`, { next: { revalidate: 300 } });
+    if (!res.ok) return undefined;
+    const json = await res.json();
+    return Array.isArray(json?.data) ? json.data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export default async function Home() {
+  const [maps, places, users] = await Promise.all([
+    getList("/maps/popular?limit=10"),
+    getList("/pois/popular"),
+    getList("/users/top?limit=10"),
+  ]);
   return (
     <>
       <HeroSection />
       <About />
-      <PopularMaps />
-      <PopularLocations />
-      <TopUsers />
+      <PopularMaps initialData={maps} />
+      <PopularLocations initialData={places} />
+      <TopUsers initialData={users} />
       <NewsletterCTA />
       {/* <Statistics /> */}
     </>

@@ -9,9 +9,12 @@ const fetchPopularMaps = async () => {
   return response.data || [];
 };
 
-export default function PopularMaps() {
+export default function PopularMaps({ initialData }) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["popularMaps"],
+    // Seeded on the server (homepage ISR) so the links are in the HTML for search engines
+    initialData: Array.isArray(initialData) ? initialData : undefined,
+    initialDataUpdatedAt: 0, // refetch on mount for this visitor's liked/bookmarked state
     queryFn: fetchPopularMaps,
     staleTime: 5 * 60 * 1000,
     retry: 2,

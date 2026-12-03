@@ -33,20 +33,22 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { usePOIStore } from "@/store/usePOIStore";
 import PoiModalButtons from "../../dashboard/comp/comps/poiModalButtons";
 
-export default function IndividualMaps({ id }) {
+export default function IndividualMaps({ id, initialData = null }) {
+  // Server-provided data (public maps) so the first render already has content
+  const init = initialData?.success ? initialData.data : null;
   const queryClient = useQueryClient();
   const { user: currentUser, isAuthenticated } = useAuthStore();
 
   // Use POI store for modal management
   const { openPhotoGallery, openFlagModal } = usePOIStore();
 
-  const [mapName, setMapName] = useState("");
+  const [mapName, setMapName] = useState(init?.map?.mapName || "");
   const [coordArray, setCoordArray] = useState([]);
-  const [mapData, setMapData] = useState(null);
-  const [pois, setPois] = useState([]);
-  const [mapUser, setMapUser] = useState(null);
+  const [mapData, setMapData] = useState(init?.map || null);
+  const [pois, setPois] = useState(init?.pois || []);
+  const [mapUser, setMapUser] = useState(init?.map?.user_id || null);
   const [isLiked, setIsLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
+  const [likeCount, setLikeCount] = useState(init?.map?.likes || 0);
 
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
   const [comments, setComments] = useState([]);
@@ -90,6 +92,9 @@ export default function IndividualMaps({ id }) {
       return await res.json();
     },
     enabled: !!id,
+    // Seeded from the server; still refetched on mount for this visitor's like/bookmark state
+    initialData: initialData || undefined,
+    initialDataUpdatedAt: 0,
   });
   // Map like mutation
   const likeMutation = useMutation({
@@ -158,7 +163,8 @@ export default function IndividualMaps({ id }) {
       setMapUser(map.user_id);
       setLikeCount(map.likes || 0);
       setIsLiked(map.isLiked || false);
-      setIsBookmarked(map.isBookmarked || false);
+      // isBookmarked is returned next to the map, not inside it
+      setIsBookmarked(data.data.isBookmarked ?? map.isBookmarked ?? false);
 
       // Reset pagination to first page when POIs change
       setCurrentPage(1);

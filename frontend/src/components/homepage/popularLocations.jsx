@@ -15,7 +15,7 @@ const fetchPopularPOIs = async () => {
   return response.data || [];
 };
 
-export default function PopularLocations() {
+export default function PopularLocations({ initialData }) {
   const router = useRouter();
   const { user } = useAuthStore();
   const queryClient = useQueryClient();
@@ -34,6 +34,9 @@ export default function PopularLocations() {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["popularPOIs"],
+    // Seeded on the server (homepage ISR) so the links are in the HTML for search engines
+    initialData: Array.isArray(initialData) ? initialData : undefined,
+    initialDataUpdatedAt: 0, // refetch on mount for this visitor's liked/bookmarked state
     queryFn: fetchPopularPOIs,
     staleTime: 5 * 60 * 1000, // 5 minutes
     retry: 2,
