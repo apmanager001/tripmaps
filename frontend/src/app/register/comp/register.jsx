@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -32,6 +33,7 @@ export default function Register() {
     },
     onSuccess: (data) => {
       setUser(data.user);
+      track("signup", { method: "email" });
       toast.success("Account created successfully! Welcome aboard! 🎉");
       router.push("/dashboard");
     },

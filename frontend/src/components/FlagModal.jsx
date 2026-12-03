@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { X, Flag } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
@@ -17,6 +18,7 @@ const FlagModal = ({ isOpen, onClose, photoId, photoUrl, locationName }) => {
       });
     },
     onSuccess: () => {
+      track("photo_reported", { reason });
       toast.success("Photo flagged successfully. Thank you for your report.");
       onClose();
       setReason("other");

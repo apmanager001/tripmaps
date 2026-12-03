@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookmarkPlus, BookmarkCheck } from "lucide-react";
 import toast from "react-hot-toast";
@@ -36,6 +37,7 @@ export function useToggleWishlist() {
       toast.error(e?.message || "Couldn't update your wishlist");
     },
     onSuccess: (_d, { saved }) => {
+      if (!saved) track("wishlist_add");
       toast.success(saved ? "Removed from wishlist" : "Saved to your wishlist");
       qc.invalidateQueries({ queryKey: ["wishlist"] });
     },

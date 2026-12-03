@@ -32,6 +32,7 @@ import AddMapPOIS from "./addMapPOIS";
 import LimitAlert from "./comps/limitAlert";
 import { performLogout } from "@/lib/performLogout";
 import { getDashboardTabs } from "@/lib/navigation";
+import { track } from "@/lib/analytics";
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState("My Profile");
@@ -62,6 +63,16 @@ const Dashboard = () => {
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
+
+  // New Google sign-ups land here with ?welcome=1 (set by the backend): count them, then clean the URL
+  useEffect(() => {
+    if (searchParams.get("welcome") === "1") {
+      track("signup", { method: "google" });
+      const url = new URL(window.location.href);
+      url.searchParams.delete("welcome");
+      window.history.replaceState({}, "", url);
+    }
+  }, [searchParams]);
 
   // Read activeTab from URL parameters
   useEffect(() => {

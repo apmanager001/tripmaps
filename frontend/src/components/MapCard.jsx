@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { photoSrc } from "@/lib/photos";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -72,6 +73,7 @@ const MapCard = ({
     try {
       if (next) {
         await socialApi.bookmarkMap(map._id);
+        track("map_saved", { source: "card" });
         toast.success("Saved to your Travel Journal");
       } else {
         await socialApi.removeBookmark(map._id);

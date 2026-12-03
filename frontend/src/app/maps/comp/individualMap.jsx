@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useState, useEffect, useRef } from "react";
 import MapExplorer from "@/components/maps/MapExplorer";
 import ShareMapDialog from "@/components/ShareMapDialog";
@@ -101,6 +102,7 @@ export default function IndividualMaps({ id, initialData = null }) {
     mutationFn: () => mapApi.likeMap(id),
     onSuccess: (data) => {
       if (data.success) {
+        if (data.data.liked) track("map_liked");
         setIsLiked(data.data.liked);
         setLikeCount((prev) => (data.data.liked ? prev + 1 : prev - 1));
         toast.success(
@@ -127,6 +129,7 @@ export default function IndividualMaps({ id, initialData = null }) {
     onSuccess: (data) => {
       if (data.success) {
         setNewComment("");
+        track("comment_added");
         toast.success("Comment added successfully!");
         refetchComments();
       }
@@ -142,6 +145,7 @@ export default function IndividualMaps({ id, initialData = null }) {
       isBookmarked ? socialApi.removeBookmark(id) : socialApi.bookmarkMap(id),
     onSuccess: (data) => {
       if (data.success) {
+        if (!isBookmarked) track("map_saved", { source: "map_page" });
         setIsBookmarked(!isBookmarked);
         toast.success(
           isBookmarked ? "Removed from bookmarks" : "Added to bookmarks"

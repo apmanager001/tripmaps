@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -267,6 +268,7 @@ export default function Settings() {
     }
 
     setIsUpgrading(true);
+    track("upgrade_click", { source: "settings" });
     try {
       const response = await stripeApi.createCheckoutSession(currentUser._id);
       if (response.success && response.data.url) {

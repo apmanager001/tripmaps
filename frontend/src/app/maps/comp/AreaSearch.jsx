@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useCallback, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, LocateFixed, MapPin, Loader2 } from "lucide-react";
@@ -47,6 +48,7 @@ export default function AreaSearch() {
   const searchHere = () => {
     if (!pending) return;
     setBounds(pending);
+    track("area_search", { method: "pan" });
     setAreaLabel("this area");
     setPending(null);
   };
@@ -66,6 +68,7 @@ export default function AreaSearch() {
         { padding: 40, duration: 1200, maxZoom: 12 }
       );
       setBounds({ minLat: hit.south, maxLat: hit.north, minLng: hit.west, maxLng: hit.east });
+      track("area_search", { method: "place_search" });
       setAreaLabel(query.trim());
       setPending(null);
     } catch {
@@ -83,6 +86,7 @@ export default function AreaSearch() {
         const b = { minLat: coords.latitude - d, maxLat: coords.latitude + d, minLng: coords.longitude - d, maxLng: coords.longitude + d };
         mapRef.current?.getMap()?.fitBounds([[b.minLng, b.minLat], [b.maxLng, b.maxLat]], { duration: 1200 });
         setBounds(b);
+        track("area_search", { method: "near_me" });
         setAreaLabel("near you");
         setPending(null);
       },

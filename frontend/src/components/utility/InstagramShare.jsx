@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import React from "react";
 import { Instagram, Camera } from "lucide-react";
 import toast from "react-hot-toast";
@@ -11,6 +12,7 @@ const InstagramShare = ({ mapName, mapId, pois = [] }) => {
     navigator.clipboard
       .writeText(caption)
       .then(() => {
+        track("map_shared", { method: "instagram" });
         toast.success("Caption copied! Opening Instagram...");
 
         // Try to open Instagram app first (mobile), then fallback to web
@@ -217,6 +219,7 @@ const InstagramShare = ({ mapName, mapId, pois = [] }) => {
 
           const caption = `🗺️ Check out my travel map "${mapName}" on TripMaps!\n\n${mapUrl}\n\n#travel #maps #tripmaps #travelmap #adventure #explore #wanderlust`;
           navigator.clipboard.writeText(caption);
+          track("map_shared", { method: "instagram_image" });
           toast.success("Instagram-ready map image created & caption copied!");
         },
         "image/png",

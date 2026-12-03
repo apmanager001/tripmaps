@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,6 +45,7 @@ export default function UploadStepMapSummary({
 
   const publish = async () => {
     if (!mapName.trim()) return toast.error("Give your map a name");
+    track("wizard_publish_clicked", { places: places.length, photos: totalPhotos });
     try {
       setPhase("creating");
       const mapRes = await mapApi.createMap({
@@ -102,6 +104,12 @@ export default function UploadStepMapSummary({
       queryClient.invalidateQueries({ queryKey: ["userAllPOIs"] });
       queryClient.invalidateQueries({ queryKey: ["userMaps"] });
       setCreatedMap(map);
+      track("map_published", {
+        places: places.length,
+        photos: done - failed,
+        failed_photos: failed,
+        visibility: isPrivate ? "private" : "public",
+      });
       setPhase("done");
       if (failed) toast.error(`${failed} photo${failed === 1 ? "" : "s"} couldn't be uploaded. You can add them from the map page.`);
       else toast.success("Your map is live!");

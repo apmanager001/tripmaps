@@ -325,6 +325,7 @@ const googleCallback = async (req, res) => {
 
     // Check if user exists
     let user = await User.findOne({ email: userData.email });
+    let isNewUser = false;
 
     if (!user) {
       // Create new user
@@ -333,6 +334,7 @@ const googleCallback = async (req, res) => {
         date.getMonth() + 1
       }-${date.getDate()}-${date.getFullYear()}`;
 
+      isNewUser = true;
       user = await User.create({
         username:
           userData.name.replace(/\s+/g, "").toLowerCase() +
@@ -367,7 +369,8 @@ const googleCallback = async (req, res) => {
     });
 
     // Redirect to frontend
-    res.redirect(`${process.env.FRONTEND_URL}/dashboard`);
+    // ?welcome=1 lets the frontend count new Google sign-ups in analytics
+    res.redirect(`${process.env.FRONTEND_URL}/dashboard${isNewUser ? "?welcome=1" : ""}`);
   } catch (error) {
     console.error("Google callback error:", error);
     res.redirect(`${process.env.FRONTEND_URL}/login?error=google_auth_failed`);

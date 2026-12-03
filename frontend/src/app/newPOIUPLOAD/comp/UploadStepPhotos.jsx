@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useRef, useState } from "react";
 import { Upload, X, MapPin, MapPinOff, CalendarDays, ImagePlus, ArrowRight, Info } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -211,7 +212,10 @@ export default function UploadStepPhotos({ allPhotos, setAllPhotos, onNext, onPh
         </label>
         <button
           className="btn btn-primary"
-          onClick={onNext}
+          onClick={() => {
+            track("wizard_photos_added", { photos: allPhotos.length, with_location: withGps });
+            onNext();
+          }}
           disabled={allPhotos.length === 0 || !agreedBackup || !!reading}
         >
           Organize places <ArrowRight size={16} />

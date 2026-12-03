@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { photoSrc } from "@/lib/photos";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, SkipBack, SkipForward, X, Clapperboard, CalendarDays } from "lucide-react";
@@ -87,6 +88,7 @@ export default function MapExplorer({ pois = [], focusId = null, onSelect, class
   }, [replay, ordered.length]);
 
   const start = () => {
+    track("replay_started", { stops: ordered.length });
     setSelectedId(null);
     setIndex(0);
     setReplay(true);

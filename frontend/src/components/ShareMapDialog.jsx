@@ -1,4 +1,5 @@
 "use client";
+import { track, withShareUtm } from "@/lib/analytics";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Code2, Copy, Check, Link2, X, Instagram } from "lucide-react";
@@ -25,12 +26,13 @@ export function buildEmbedCode({ mapId, mapName, size = "responsive", theme = "a
   return `<iframe src="${src}" width="${s.width}" height="${s.height}" style="border:0;border-radius:12px;max-width:100%" loading="lazy" allowfullscreen title="${title} – My Trip Maps"></iframe>`;
 }
 
-function CopyField({ value, multiline = false, label }) {
+function CopyField({ value, multiline = false, label, onCopied }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      onCopied?.();
       toast.success(`${label} copied`);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -136,7 +138,7 @@ export default function ShareMapDialog({ open, onClose, mapId, mapName, pois, is
         <div className="p-5 space-y-4">
           {tab === "link" && (
             <>
-              <CopyField value={url} label="Link" />
+              <CopyField value={withShareUtm(url, "link")} label="Link" onCopied={() => track("map_shared", { method: "link" })} />
               <SharedButtons id={mapId} name={mapName} />
             </>
           )}
@@ -173,7 +175,12 @@ export default function ShareMapDialog({ open, onClose, mapId, mapName, pois, is
                 />
                 Show the list of places beside the map
               </label>
-              <CopyField value={embedCode} multiline label="Embed code" />
+              <CopyField
+                value={embedCode}
+                multiline
+                label="Embed code"
+                onCopied={() => track("embed_copied", { size, theme, list: showList })}
+              />
               <a
                 href={`/embed/map/${mapId}${theme !== "auto" || !showList ? `?${new URLSearchParams({ ...(theme !== "auto" ? { theme } : {}), ...(!showList ? { list: "0" } : {}) })}` : ""}`}
                 target="_blank"

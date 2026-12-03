@@ -1,4 +1,5 @@
 "use client";
+import { track, withShareUtm } from "@/lib/analytics";
 import React, { useEffect, useState } from "react";
 import { Link, Share2 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -15,11 +16,13 @@ const SharedButtons = ({ id, name }) => {
       const fullURL = `${
         process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com"
       }/maps/${id}`;
-      setLink(encodeURI(fullURL));
+      setLink(fullURL);
     }
   }, [id]);
 
   const msg = encodeURIComponent("Check out my trip map!");
+  // Shared links carry utm tags so Umami can attribute visits to shares
+  const linkFor = (medium) => encodeURIComponent(withShareUtm(link, medium));
   //   const shareTitle = encodeURIComponent(link);
 
   function copyURL() {
@@ -28,8 +31,9 @@ const SharedButtons = ({ id, name }) => {
         process.env.NEXT_PUBLIC_SITE_URL || "https://mytripmaps.com"
       }/maps/${id}`;
       navigator.clipboard
-        .writeText(url)
+        .writeText(withShareUtm(url, "link"))
         .then(() => {
+          track("map_shared", { method: "link" });
           toast.success("URL Copied!");
         })
         .catch(() => {
@@ -55,6 +59,7 @@ const SharedButtons = ({ id, name }) => {
         <div className="tooltip tooltip-bottom" data-tip="Share to Threads">
           <SocialIcon
             network="threads"
+            onClick={() => track("map_shared", { method: "threads" })}
             style={{
               height: 32,
               width: 32,
@@ -62,7 +67,7 @@ const SharedButtons = ({ id, name }) => {
               transition: "all 0.2s ease",
             }}
             className="hover:scale-110 transition-transform duration-200"
-            url={`https://threads.net/intent/post?text=${msg}%20${link}`}
+            url={`https://threads.net/intent/post?text=${msg}%20${linkFor("threads")}`}
             target="_blank"
           />
         </div>
@@ -70,6 +75,7 @@ const SharedButtons = ({ id, name }) => {
         <div className="tooltip tooltip-bottom" data-tip="Share to Facebook">
           <SocialIcon
             network="facebook"
+            onClick={() => track("map_shared", { method: "facebook" })}
             style={{
               height: 32,
               width: 32,
@@ -77,7 +83,7 @@ const SharedButtons = ({ id, name }) => {
               transition: "all 0.2s ease",
             }}
             className="hover:scale-110 transition-transform duration-200"
-            url={`https://www.facebook.com/share.php?u=${link}`}
+            url={`https://www.facebook.com/share.php?u=${linkFor("facebook")}`}
             target="_blank"
           />
         </div>
@@ -85,6 +91,7 @@ const SharedButtons = ({ id, name }) => {
         <div className="tooltip tooltip-bottom" data-tip="Share to Reddit">
           <SocialIcon
             network="reddit"
+            onClick={() => track("map_shared", { method: "reddit" })}
             style={{
               height: 32,
               width: 32,
@@ -92,7 +99,7 @@ const SharedButtons = ({ id, name }) => {
               transition: "all 0.2s ease",
             }}
             className="hover:scale-110 transition-transform duration-200"
-            url={`http://www.reddit.com/submit?url=${link}&title=${name}&text=${msg}`}
+            url={`http://www.reddit.com/submit?url=${linkFor("reddit")}&title=${encodeURIComponent(name || "")}&text=${msg}`}
             target="_blank"
           />
         </div>
@@ -100,6 +107,7 @@ const SharedButtons = ({ id, name }) => {
         <div className="tooltip tooltip-bottom" data-tip="Share to X (Twitter)">
           <SocialIcon
             network="x"
+            onClick={() => track("map_shared", { method: "x" })}
             style={{
               height: 32,
               width: 32,
@@ -107,7 +115,7 @@ const SharedButtons = ({ id, name }) => {
               transition: "all 0.2s ease",
             }}
             className="hover:scale-110 transition-transform duration-200"
-            url={`https://x.com/share?&text=${msg}&url=${link}`}
+            url={`https://x.com/share?&text=${msg}&url=${linkFor("x")}`}
             target="_blank"
           />
         </div>

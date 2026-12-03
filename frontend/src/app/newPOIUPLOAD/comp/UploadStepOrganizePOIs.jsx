@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -281,7 +282,10 @@ export default function UploadStepOrganizePOIs({
 
   // Group automatically the first time we arrive (or after photos changed)
   useEffect(() => {
-    if (!grouped) regroup();
+    if (!grouped) {
+      regroup();
+      track("wizard_places_step", { photos: photos.length });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

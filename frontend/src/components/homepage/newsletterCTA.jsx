@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
@@ -19,6 +20,7 @@ export default function NewsletterCTA() {
         body: JSON.stringify({ email }),
       });
       if (res.ok) {
+        track("newsletter_subscribe", { source: "homepage" });
         toast.success("Thanks for subscribing!");
         setEmail("");
       } else {

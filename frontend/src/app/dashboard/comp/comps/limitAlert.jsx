@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -128,6 +129,7 @@ const LimitAlert = () => {
           {!premium && (
             <Link
               href={dashboardHref("Settings")}
+              onClick={() => track("upgrade_click", { source: atLimit ? "limit_banner_at_limit" : "limit_banner" })}
               className={`btn btn-sm shrink-0 self-start md:self-auto ${atLimit ? "btn-warning" : "btn-primary btn-soft"}`}
             >
               <Crown size={14} /> Upgrade
